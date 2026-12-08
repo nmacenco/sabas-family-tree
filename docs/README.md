@@ -20,6 +20,13 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [2026-12-05 Adoptar el blueprint de proyecto base](decisions/2026-12-05-adopt-project-blueprint.md) — accepted
 - [2026-12-05 pnpm como gestor de paquetes](decisions/2026-12-05-package-manager-pnpm.md) — accepted
 - [2026-12-05 npm como gestor de paquetes](decisions/2026-12-05-package-manager-npm.md) — superseded
+- [2026-12-08 Parentesco y parejas en tablas separadas](decisions/2026-12-08-kinship-and-partnership-model.md) — accepted
+- [2026-12-08 Nombre y atributos de persona](decisions/2026-12-08-person-name-and-attributes.md) — accepted
+- [2026-12-08 Fechas parciales o aproximadas](decisions/2026-12-08-partial-dates.md) — accepted
+- [2026-12-08 Acceso y privacidad de personas vivas](decisions/2026-12-08-access-and-living-persons-privacy.md) — accepted
+- [2026-12-08 Ciclo de vida de los registros](decisions/2026-12-08-record-lifecycle.md) — accepted
+- [2026-12-08 Validaciones de integridad del árbol](decisions/2026-12-08-tree-integrity-validation.md) — accepted
+- [2026-12-08 Claves UUID y fuente de verdad](decisions/2026-12-08-primary-keys-and-source-of-truth.md) — accepted
 - Plantilla: [TEMPLATE.md](decisions/TEMPLATE.md)
 
 ## Design
