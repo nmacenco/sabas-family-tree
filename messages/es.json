@@ -1,0 +1,9 @@
+{
+  "common": {
+    "appName": "Árbol genealógico Sabas"
+  },
+  "home": {
+    "title": "Árbol genealógico",
+    "description": "Base del proyecto lista. Las funcionalidades llegan en las siguientes fases."
+  }
+}

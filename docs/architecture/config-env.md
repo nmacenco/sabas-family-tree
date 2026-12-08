@@ -1,6 +1,6 @@
 # Configuration and environment
 
-> Estado: draft · Última actualización: 2026-12-05
+> Estado: draft · Última actualización: 2026-12-08
 
 ## Environment files
 
@@ -21,3 +21,16 @@ Nunca expongas secretos, tokens ni datos de sesión.
 
 Mantén aquí una tabla con nombre, propósito, entorno, obligatoriedad y carácter
 público/secreto, pero nunca escribas valores reales.
+
+| Variable | Propósito | Entorno | Obligatoria | Carácter |
+|---|---|---|---|---|
+| `DATABASE_URL` | Conexión runtime, transaction pooler (6543). | Runtime | Sí | Secreta |
+| `SUPABASE_DB_URL` | Conexión de sesión (5432) para migraciones y `drizzle-kit`. | Scripts | Sí para `db:*` | Secreta |
+
+Notas de la fase de bases:
+
+- `src/db/client.ts` lanza un error al importarse si falta `DATABASE_URL`. Los tests unitarios
+  no importan el cliente de DB.
+- `scripts/db-migrate.ts` y `drizzle.config.ts` requieren `SUPABASE_DB_URL`.
+- `.env.example` contiene también plantillas `NEXT_PUBLIC_SUPABASE_*` y `AUTH_SECRET`, que
+  todavía ningún código usa. Se documentarán cuando existan consumidores.

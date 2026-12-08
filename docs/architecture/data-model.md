@@ -1,6 +1,6 @@
 # Data model
 
-> Estado: draft · Última actualización: 2026-12-05
+> Estado: draft · Última actualización: 2026-12-08
 
 ## Conventions
 
@@ -14,6 +14,22 @@
 ## Tables
 
 Documenta aquí cada tabla, columna, FK, índice y restricción implementada.
+
+### `users`
+
+Archivo: `src/db/schema/users.ts`. Migración inicial generada en `drizzle/` (pendiente de
+aplicar contra Supabase).
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| `id` | `text` | PK (UUID como texto). |
+| `email` | `text` | `NOT NULL`, `UNIQUE`. |
+| `role` | `text` enum `admin`, `member` | `NOT NULL`, default `member`. |
+| `created_at` | `timestamptz` | `NOT NULL`, default `now()`. |
+| `updated_at` | `timestamptz` | `NOT NULL`, default `now()`. |
+
+Sin FK salientes ni índices adicionales. Es el destino de los futuros `owner_id`.
+No tiene `deleted_at` porque el esquema todavía no define borrado lógico para usuarios.
 
 ## Relationships
 

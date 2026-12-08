@@ -33,3 +33,10 @@ el campo `packageManager` de `package.json` (vía Corepack) y los scripts se inv
   (dev dependency): `"db:migrate": "tsx scripts/db-migrate.ts"`.
 - Al seguir `docs/blueprint/01-project-setup.md`, traducir `bun add` → `pnpm add`,
   `bun add -d` → `pnpm add -D`, `bunx` → `pnpm dlx`.
+
+## Notes
+
+- **2026-12-05 — instalación real:** se usa el instalador standalone de pnpm (ya presente
+  en el entorno, `PNPM_HOME=~/.local/share/pnpm`, actualizado con `pnpm self-update` a
+  12.26.0), no Corepack: Corepack 0.34 (Node 24.11) no resuelve el layout de pnpm 12. La
+  versión del proyecto se fija igualmente en `packageManager` de `package.json`.
