@@ -34,9 +34,9 @@ Sin FK salientes ni índices adicionales. Es el destino de los `owner_id` (autor
 No tiene `deleted_at` porque el esquema todavía no define borrado lógico para usuarios.
 Un usuario con registros no se puede borrar (`ON DELETE RESTRICT` en `owner_id`).
 
-### `persons` (diseñada, pendiente de implementar)
+### `persons` (implementada en schema, migración generada sin aplicar)
 
-Archivo previsto: `src/db/schema/persons.ts`. Decisiones: [person-name-and-attributes](../decisions/2026-12-08-person-name-and-attributes.md),
+Archivo: `src/db/schema/persons.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [person-name-and-attributes](../decisions/2026-12-08-person-name-and-attributes.md),
 [partial-dates](../decisions/2026-12-08-partial-dates.md), [access-and-living-persons-privacy](../decisions/2026-12-08-access-and-living-persons-privacy.md),
 [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md).
 
@@ -67,9 +67,9 @@ Archivo previsto: `src/db/schema/persons.ts`. Decisiones: [person-name-and-attri
 Reglas: `display_name` se calcula, no se almacena. La generación no se almacena (ver
 [record-lifecycle](../decisions/2026-12-08-record-lifecycle.md)).
 
-### `parent_child` (diseñada, pendiente de implementar)
+### `parent_child` (implementada en schema, migración generada sin aplicar)
 
-Archivo previsto: `src/db/schema/parent-child.ts`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
+Archivo: `src/db/schema/parent-child.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
 [tree-integrity-validation](../decisions/2026-12-08-tree-integrity-validation.md).
 
 | Columna | Tipo | Restricciones |
@@ -90,9 +90,9 @@ Restricciones:
 Máximo de dos padres `biological` y ausencia de ciclos se validan en la aplicación, dentro de
 `db.transaction` con bloqueo de la fila del hijo.
 
-### `partnerships` (diseñada, pendiente de implementar)
+### `partnerships` (implementada en schema, migración generada sin aplicar)
 
-Archivo previsto: `src/db/schema/partnerships.ts`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
+Archivo: `src/db/schema/partnerships.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
 [partial-dates](../decisions/2026-12-08-partial-dates.md).
 
 | Columna | Tipo | Restricciones |
