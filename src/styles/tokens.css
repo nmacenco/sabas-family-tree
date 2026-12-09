@@ -1,0 +1,112 @@
+/*
+ * Tokens de color en dos capas.
+ *
+ * 1. Primitivos (--palette-*): valores crudos de la paleta. Solo aquí se escriben hex.
+ * 2. Semánticos (--background, --primary, ...): significado de uso. Apuntan a primitivos
+ *    con var(--palette-*). Los componentes solo usan semánticos.
+ *
+ * Cambiar la paleta de la app = editar los primitivos de este archivo.
+ * Modo oscuro: automático por prefers-color-scheme (ADR 2026-12-08-color-tokens-two-layer).
+ * Reglas y tabla de uso: docs/design/ui.md.
+ */
+
+:root {
+  /* Marca (teal) */
+  --palette-brand-50: #f0fdfa;
+  --palette-brand-100: #ccfbf1;
+  --palette-brand-200: #99f6e4;
+  --palette-brand-300: #5eead4;
+  --palette-brand-400: #2dd4bf;
+  --palette-brand-500: #14b8a6;
+  --palette-brand-600: #0d9488;
+  --palette-brand-700: #0f766e;
+  --palette-brand-800: #115e59;
+  --palette-brand-900: #134e4a;
+  --palette-brand-950: #042f2e;
+
+  /* Neutros (zinc) */
+  --palette-neutral-50: #fafafa;
+  --palette-neutral-100: #f4f4f5;
+  --palette-neutral-200: #e4e4e7;
+  --palette-neutral-300: #d4d4d8;
+  --palette-neutral-400: #a1a1aa;
+  --palette-neutral-500: #71717a;
+  --palette-neutral-600: #52525b;
+  --palette-neutral-700: #3f3f46;
+  --palette-neutral-800: #27272a;
+  --palette-neutral-900: #18181b;
+  --palette-neutral-950: #09090b;
+
+  /* Éxito (green) */
+  --palette-success-50: #f0fdf4;
+  --palette-success-100: #dcfce7;
+  --palette-success-200: #bbf7d0;
+  --palette-success-300: #86efac;
+  --palette-success-400: #4ade80;
+  --palette-success-500: #22c55e;
+  --palette-success-600: #16a34a;
+  --palette-success-700: #15803d;
+  --palette-success-800: #166534;
+  --palette-success-900: #14532d;
+  --palette-success-950: #052e16;
+
+  /* Aviso (amber) */
+  --palette-warning-50: #fffbeb;
+  --palette-warning-100: #fef3c7;
+  --palette-warning-200: #fde68a;
+  --palette-warning-300: #fcd34d;
+  --palette-warning-400: #fbbf24;
+  --palette-warning-500: #f59e0b;
+  --palette-warning-600: #d97706;
+  --palette-warning-700: #b45309;
+  --palette-warning-800: #92400e;
+  --palette-warning-900: #78350f;
+  --palette-warning-950: #451a03;
+
+  /* Peligro (red) */
+  --palette-danger-50: #fef2f2;
+  --palette-danger-100: #fee2e2;
+  --palette-danger-200: #fecaca;
+  --palette-danger-300: #fca5a5;
+  --palette-danger-400: #f87171;
+  --palette-danger-500: #ef4444;
+  --palette-danger-600: #dc2626;
+  --palette-danger-700: #b91c1c;
+  --palette-danger-800: #991b1b;
+  --palette-danger-900: #7f1d1d;
+  --palette-danger-950: #450a0a;
+
+  /* Semánticos, modo claro */
+  --background: var(--palette-neutral-50);
+  --foreground: var(--palette-neutral-900);
+  --surface: var(--palette-neutral-100);
+  --surface-muted: var(--palette-neutral-200);
+  --border: var(--palette-neutral-300);
+  --muted-foreground: var(--palette-neutral-600);
+  --primary: var(--palette-brand-700);
+  --primary-foreground: var(--palette-neutral-50);
+  --accent: var(--palette-brand-100);
+  --success: var(--palette-success-700);
+  --warning: var(--palette-warning-700);
+  --danger: var(--palette-danger-700);
+  --ring: var(--palette-brand-600);
+}
+
+/* Semánticos, modo oscuro (automático por sistema) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--palette-neutral-950);
+    --foreground: var(--palette-neutral-50);
+    --surface: var(--palette-neutral-900);
+    --surface-muted: var(--palette-neutral-800);
+    --border: var(--palette-neutral-700);
+    --muted-foreground: var(--palette-neutral-400);
+    --primary: var(--palette-brand-400);
+    --primary-foreground: var(--palette-neutral-950);
+    --accent: var(--palette-brand-900);
+    --success: var(--palette-success-400);
+    --warning: var(--palette-warning-400);
+    --danger: var(--palette-danger-400);
+    --ring: var(--palette-brand-400);
+  }
+}

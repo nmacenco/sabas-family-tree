@@ -27,6 +27,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [2026-12-08 Ciclo de vida de los registros](decisions/2026-12-08-record-lifecycle.md) — accepted
 - [2026-12-08 Validaciones de integridad del árbol](decisions/2026-12-08-tree-integrity-validation.md) — accepted
 - [2026-12-08 Claves UUID y fuente de verdad](decisions/2026-12-08-primary-keys-and-source-of-truth.md) — accepted
+- [2026-12-08 Tokens de color en dos capas y modo oscuro](decisions/2026-12-08-color-tokens-two-layer.md) — accepted
 - Plantilla: [TEMPLATE.md](decisions/TEMPLATE.md)
 
 ## Design
@@ -38,6 +39,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 
 - [Roadmap](plans/roadmap.md) — milestones del proyecto
 - [Planning conventions](plans/README.md)
+- [Tokens de color y reglas UX/UI](plans/design-system-tokens-color.md) — plan transversal, fuera del roadmap
 
 ## Changelog
 

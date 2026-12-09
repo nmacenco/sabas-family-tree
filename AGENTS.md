@@ -5,9 +5,9 @@ Next.js (App Router) + React + TypeScript `strict` + Tailwind CSS + Postgres (Su
 con `postgres` (postgres.js) + Drizzle ORM, validación con Zod, i18n con `next-intl`,
 tests con Vitest (`node`). Gestor de paquetes canónico: `pnpm` (ver ADR `docs/decisions/2026-12-05-package-manager-pnpm.md`).
 
-**Estado actual**: fase de bases. Hay contrato, docs y convenciones, pero todavía **no hay
-código de aplicación** ni scaffold Next.js. La guía de scaffold y el blueprint de origen viven
-en `docs/blueprint/`.
+**Estado actual**: fase de bases. Hay contrato, docs, convenciones y scaffold Next.js (schema
+inicial, helpers de API, tokens de color y reglas de diseño), pero todavía **no hay features**
+de producto. La guía de scaffold y el blueprint de origen viven en `docs/blueprint/`.
 
 Este archivo es el **contrato operativo**. Si respondes sin seguir el protocolo de abajo,
 estás incumpliendo las reglas del repo.
@@ -256,7 +256,7 @@ filtres stack traces al cliente):
 
 > Gestor canónico: `pnpm` (un único lockfile commiteado: `pnpm-lock.yaml`). Acepta también
 > el atajo `pnpm <script>`.
-> Estos scripts aún no existen: se crean al hacer el scaffold (ver `docs/plans/roadmap.md`).
+> Todos estos scripts existen en `package.json` desde el scaffold (ver `docs/plans/roadmap.md`).
 
 ```bash
 pnpm run dev             # servidor de desarrollo

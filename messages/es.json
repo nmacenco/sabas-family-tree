@@ -5,5 +5,32 @@
   "home": {
     "title": "Árbol genealógico",
     "description": "Base del proyecto lista. Las funcionalidades llegan en las siguientes fases."
+  },
+  "design": {
+    "tokens": {
+      "title": "Tokens de color",
+      "description": "Página de desarrollo. Muestra los tokens de color en modo claro y oscuro (según el sistema).",
+      "semanticTitle": "Tokens semánticos",
+      "primitiveTitle": "Primitivos",
+      "sampleTitle": "Texto de ejemplo",
+      "sampleBody": "Así se ve el texto principal sobre el fondo.",
+      "sampleMuted": "Texto secundario, para descripciones y metadatos.",
+      "sampleButton": "Acción principal",
+      "semantic": {
+        "background": "Fondo de la página",
+        "foreground": "Texto principal",
+        "surface": "Superficies: tarjetas, paneles",
+        "surfaceMuted": "Superficies secundarias",
+        "border": "Bordes y separadores",
+        "mutedForeground": "Texto secundario",
+        "primary": "Acción principal",
+        "primaryForeground": "Texto sobre acción principal",
+        "accent": "Resaltado suave",
+        "success": "Éxito",
+        "warning": "Aviso",
+        "danger": "Peligro o error",
+        "ring": "Anillo de foco"
+      }
+    }
   }
 }
