@@ -45,7 +45,7 @@ Descripción: crea la estructura de tokens, la conecta a Tailwind y la muestra e
 - [x] Añadir entrada en `docs/changelog/2026/2026-12-08.md`.
 - [x] Ejecutar `pnpm run lint` y `pnpm run typecheck`; corregir si hay fallos.
 - [x] Ejecutar `pnpm run test`; verificar que el test de tokens pasa.
-- [ ] Verificación manual: `pnpm run dev`, revisar `/` y `/design/tokens` en modo claro y oscuro. *Parcial: comprobado por HTTP (200 en dev, 404 en producción) y CSS compilado; la revisión visual en claro/oscuro sigue pendiente (ver Registro de ejecución).*
+- [x] Verificación manual: `pnpm run dev`, revisar `/` y `/design/tokens` en modo claro y oscuro. *Hecha el 2026-12-09 con capturas de Chromium headless (ver Registro de ejecución).*
 - [ ] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase. *Omitido por petición "full plan no stop".*
 
 #### Fase 2 — Reglas UX/UI y helper `cn()`
@@ -74,8 +74,8 @@ Descripción: impide que se reintroduzcan colores hardcodeados en la app.
 
 ### 🧪 Verificación end-to-end
 - [x] `pnpm run lint`, `pnpm run typecheck`, `pnpm run test` en verde al cerrar cada fase.
-- [ ] `pnpm run dev`: `/` y `/design/tokens` se ven correctos en claro y oscuro (cambiar el esquema del sistema). *Pendiente: sin navegador en esta sesión; solo HTTP 200 y contenido.*
-- [ ] Prueba de cambio de paleta: cambiar un valor `--palette-brand-*` en `tokens.css` y comprobar que el color `--primary` cambia en toda la app sin tocar componentes. *Pendiente en runtime; el CSS compilado resuelve `--primary: var(--palette-brand-700)` y `--primary: var(--palette-brand-400)` (modo oscuro).*
+- [x] `pnpm run dev`: `/` y `/design/tokens` se ven correctos en claro y oscuro (cambiar el esquema del sistema).
+- [x] Prueba de cambio de paleta: cambiar un valor `--palette-brand-*` en `tokens.css` y comprobar que el color `--primary` cambia en toda la app sin tocar componentes. *`--palette-brand-700` → violeta: el swatch `--primary` y el botón principal cambiaron; `--ring` (brand-600) no. Valor restaurado.*
 - [x] `pnpm run build` tras la fase 1 para confirmar que la página de desarrollo no rompe el build.
 
 ### 📋 Registro de ejecución
@@ -94,6 +94,7 @@ Descripción: impide que se reintroduzcan colores hardcodeados en la app.
 - **Pendiente de decisión:** nada commiteado ni pusheado (no se pidió). El ADR queda como `accepted`.
 - 2026-12-09, tras `review-staged`: el guardarraíl detecta clases con prefijo de variante, `white`/`black` y primitivos `palette-*`; la página de tokens compone clases con `cn()`; el test de contraste cubre `--success`/`--warning`/`--danger` sobre `--background` y `--surface`; `ux.md` pide errores de Zod en el idioma activo; `AGENTS.md` refleja que el scaffold ya existe.
 - **Riesgos residuales:** ver "Riesgo" y "Deuda" en `docs/decisions/2026-12-08-color-tokens-two-layer.md`. El mapeo de `@theme inline` no tiene test propio.
+- 2026-12-09, verificación visual con Chromium headless contra `next dev` (`preferredColorScheme` claro y oscuro): `/` y `/design/tokens` correctos en ambos modos; los semánticos cambian de valor y el texto se lee bien. Corregido después: los swatches de primitivos llevan `border-border` (los pasos 50 en claro y 950 en oscuro ya se distinguen del fondo) y una etiqueta con su paso.
 
 ### ⏭️ Próximo paso
-Revisión visual manual en claro y oscuro (`pnpm run dev`: `/` y `/design/tokens`, cambiando el esquema del sistema). Después, `review-staged` antes de commitear, si se pide el commit.
+Plan cerrado. Siguiente trabajo: Milestone 2 del roadmap (primer `docs/features/<feature>.md`).

@@ -77,7 +77,15 @@ export default async function DesignTokensPage() {
             <p className="text-sm font-medium">{palette}</p>
             <div className="grid grid-cols-11 gap-1">
               {STEPS.map((step) => (
-                <div key={step} className={cn("h-10 rounded-sm", `bg-palette-${palette}-${step}`)} />
+                <div key={step} className="flex flex-col gap-1">
+                  <div
+                    className={cn(
+                      "h-10 rounded-sm border border-border",
+                      `bg-palette-${palette}-${step}`,
+                    )}
+                  />
+                  <p className="text-center text-xs text-muted-foreground">{step}</p>
+                </div>
               ))}
             </div>
           </div>
