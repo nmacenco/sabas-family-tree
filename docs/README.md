@@ -5,15 +5,16 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 
 ## Architecture
 
-- [Overview](architecture/overview.md) — propósito, stack y preguntas abiertas del dominio
-- [Data model](architecture/data-model.md) — convenciones de esquema (sin tablas aún)
+- [Overview](architecture/overview.md) — propósito, stack y decisiones del dominio
+- [Data model](architecture/data-model.md) — tablas `users`, `persons`, `parent_child`, `partnerships`
 - [Config and environment](architecture/config-env.md) — variables y conexiones
 - [Security and permissions](architecture/security-permissions.md) — auth y roles
 - [Testing](architecture/testing.md) — estrategia y mínimos de cobertura
 
 ## Features
 
-- Aún no hay features. Usa [TEMPLATE.md](features/TEMPLATE.md) para documentar cada una.
+- [persons](features/persons.md) — alta, listado, ficha básica, edición y borrado de personas (draft)
+- Plantilla: [TEMPLATE.md](features/TEMPLATE.md)
 
 ## Decisions (ADRs)
 

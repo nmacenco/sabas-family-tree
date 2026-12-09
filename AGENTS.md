@@ -157,7 +157,9 @@ filtres stack traces al cliente):
 
 ## Postgres / Drizzle Conventions
 
-- **Dos connection strings** en `.env.local` (gitignored; `.env.example` es la plantilla):
+- **Dos connection strings** en `.env` (gitignored; `.env.example` es la plantilla). Usa `.env`
+  y no `.env.local`: los scripts `db:*` y `drizzle.config.ts` cargan `dotenv/config`, que solo
+  lee `.env`:
   - **Pooled** (transaction pooler, puerto **6543**, `prepare: false`) para el runtime app.
   - **Session pooler** (puerto **5432**) para migraciones / `drizzle-kit` / seed (soporta el
     advisory lock del migrator).

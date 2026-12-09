@@ -1,6 +1,6 @@
 # Data model
 
-> Estado: draft · Última actualización: 2026-12-08 (diseño de `persons`, `parent_child` y `partnerships` según ADR aceptados)
+> Estado: draft · Última actualización: 2026-12-09 (migraciones aplicadas en Supabase)
 
 ## Conventions
 
@@ -19,8 +19,7 @@ Documenta aquí cada tabla, columna, FK, índice y restricción implementada.
 
 ### `users`
 
-Archivo: `src/db/schema/users.ts`. Migración inicial generada en `drizzle/` (pendiente de
-aplicar contra Supabase).
+Archivo: `src/db/schema/users.ts`. Migración inicial en `drizzle/`, aplicada en Supabase el 2026-12-09.
 
 | Columna | Tipo | Restricciones |
 |---|---|---|
@@ -34,7 +33,7 @@ Sin FK salientes ni índices adicionales. Es el destino de los `owner_id` (autor
 No tiene `deleted_at` porque el esquema todavía no define borrado lógico para usuarios.
 Un usuario con registros no se puede borrar (`ON DELETE RESTRICT` en `owner_id`).
 
-### `persons` (implementada en schema, migración generada sin aplicar)
+### `persons` (implementada; migración aplicada el 2026-12-09)
 
 Archivo: `src/db/schema/persons.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [person-name-and-attributes](../decisions/2026-12-08-person-name-and-attributes.md),
 [partial-dates](../decisions/2026-12-08-partial-dates.md), [access-and-living-persons-privacy](../decisions/2026-12-08-access-and-living-persons-privacy.md),
@@ -67,7 +66,7 @@ Archivo: `src/db/schema/persons.ts`. Migración `drizzle/*_busy_pepper_potts.sql
 Reglas: `display_name` se calcula, no se almacena. La generación no se almacena (ver
 [record-lifecycle](../decisions/2026-12-08-record-lifecycle.md)).
 
-### `parent_child` (implementada en schema, migración generada sin aplicar)
+### `parent_child` (implementada; migración aplicada el 2026-12-09)
 
 Archivo: `src/db/schema/parent-child.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
 [tree-integrity-validation](../decisions/2026-12-08-tree-integrity-validation.md).
@@ -90,7 +89,7 @@ Restricciones:
 Máximo de dos padres `biological` y ausencia de ciclos se validan en la aplicación, dentro de
 `db.transaction` con bloqueo de la fila del hijo.
 
-### `partnerships` (implementada en schema, migración generada sin aplicar)
+### `partnerships` (implementada; migración aplicada el 2026-12-09)
 
 Archivo: `src/db/schema/partnerships.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
 [partial-dates](../decisions/2026-12-08-partial-dates.md).
@@ -131,7 +130,8 @@ con `deleted_at` no nulo.
 ## Pendientes
 
 - **Borrado en cascada lógica:** qué pasa con `parent_child` y `partnerships` cuando se borra
-  lógicamente una persona. Se define en la feature de borrado.
+  lógicamente una persona. Propuesta en [persons](../features/persons.md) (decisión abierta 1:
+  bloquear con `409` mientras tenga vínculos activos).
 - **Normalización de pareja:** decidir el orden canónico de `person_a_id`/`person_b_id` para
   impedir parejas duplicadas entre filas activas.
 - **Test de concurrencia:** el bloqueo `SELECT … FOR UPDATE` no lo ejercita el mock de Drizzle;

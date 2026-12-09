@@ -1,11 +1,13 @@
 # Configuration and environment
 
-> Estado: draft · Última actualización: 2026-12-08
+> Estado: draft · Última actualización: 2026-12-09
 
 ## Environment files
 
 - `.env.example`: contrato público sin valores reales.
-- `.env.local`: valores locales secretos, siempre ignorados por Git.
+- `.env`: valores locales secretos, ignorados por Git. Es el archivo que leen tanto Next.js como
+  los scripts `db:*` y `drizzle.config.ts` (vía `dotenv/config`, que no lee `.env.local`). No
+  uses `.env.local` para las URLs de base de datos: las migraciones no las verían.
 
 ## Database connections
 
