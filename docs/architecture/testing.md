@@ -16,6 +16,10 @@
 Define en `vitest.config.ts` umbrales del 100% para los helpers que protegen auth,
 validación, patch y mapeo de errores.
 
+## Test code quality
+
+Los tests siguen [code-quality](code-quality.md) (§7), salvo `max-lines` y `no-console`.
+
 ## Deliberate exclusions
 
 Documenta explícitamente cualquier código trivial que no se pruebe y su razón.

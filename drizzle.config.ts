@@ -2,6 +2,11 @@
 import { defineConfig } from "drizzle-kit";
 import "dotenv/config";
 
+const url = process.env.SUPABASE_DB_URL;
+if (!url) {
+  throw new Error("SUPABASE_DB_URL is not set");
+}
+
 export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema/index.ts",
@@ -12,6 +17,6 @@ export default defineConfig({
   },
   dbCredentials: {
     // Session pooler (5432): drizzle-kit needs the migrator advisory lock.
-    url: process.env.SUPABASE_DB_URL!,
+    url,
   },
 });

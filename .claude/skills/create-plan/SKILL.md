@@ -15,7 +15,8 @@ Mientras estés en plan mode no escribas archivos.
 1. Lee `AGENTS.md` y clasifica la petición (Tier 1 o Tier 2). Si es Tier 1, lee los docs
    canónicos que apliquen: `docs/architecture/{overview,data-model,config-env,security-permissions,testing}.md`,
    `docs/features/<feature>.md` si existe (si no existe, la feature no existe) y, para UX/UI,
-   `docs/design/{ui,components,ux}.md`.
+   `docs/design/{ui,components,ux}.md`. Lee siempre `docs/architecture/code-quality.md`: el
+   plan debe proponer una estructura de código que lo cumpla.
 2. Lee `docs/plans/README.md` y `docs/plans/roadmap.md` para ubicar la tarea en un milestone
    y no duplicar trabajo ya planificado.
 3. Si el usuario no indicó la tarea, pídela antes de seguir.
@@ -76,8 +77,12 @@ Reglas de cada fase:
   que la fase toca (funciones puras de `src/lib`, schemas Zod, route handlers con 401/400/404-409).
   Si toca el edge de seguridad (`api-helpers.ts`, mapper de errores, `patch.ts`), incluye
   `pnpm run test:coverage`.
+- **Calidad incluida**: cada fase tiene una subsección `#### Calidad` con lo que pide la
+  checklist "Al planificar" de `docs/architecture/code-quality.md`: capa de cada pieza
+  (edge, core `src/lib/`, datos, Server/Client Component), tipos fuente, módulos reutilizados,
+  riesgos de calidad previsibles y excepciones de lint previstas (idealmente ninguna).
 - **Tareas finales obligatorias**, en este orden, al cerrar cada fase:
-  1. "Ejecutar `pnpm run lint` y `pnpm run typecheck`; corregir si hay fallos." Si los scripts
+  1. "Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`; corregir si hay fallos." Si los scripts
      todavía no existen en `package.json`, la tarea debe decir que la verificación es
      pendiente hasta el scaffold (ver `docs/plans/roadmap.md`).
   2. "Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase."
@@ -98,6 +103,8 @@ Considera solo los tipos que cambien; si un tipo no cambia, no lo menciones en e
 - **Validadores Zod** en `src/lib/validators.ts`, y PATCH con `partialWithoutDefaults`.
 - **Claves i18n** en `messages/es.json` para cualquier texto visible.
 - **Tests**: suites y casos nuevos o modificados (`__tests__/unit/`).
+- **Estructura de módulos**: archivos nuevos en `src/lib/<feature>/`, `src/components/<feature>/`,
+  etc., con su responsabilidad en una línea, respetando las capas de `docs/architecture/code-quality.md`.
 - **Decisiones**: ADR nuevo en `docs/decisions/` si hay un trade-off.
 
 ## Reglas de ejecución del plan

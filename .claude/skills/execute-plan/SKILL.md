@@ -18,7 +18,8 @@ Al inicio de la respuesta, marca el contexto según `AGENTS.md`:
 
 ## Pasos
 
-1. **Lee lo necesario**: el plan seleccionado, `AGENTS.md`, `docs/plans/README.md`, y los
+1. **Lee lo necesario**: el plan seleccionado, `AGENTS.md`, `docs/architecture/code-quality.md`,
+   `docs/plans/README.md`, y los
    docs canónicos que el plan y la Tier de la tarea exigen. Pide el plan solo si no se puede
    identificar a partir de la petición o del contexto (lista `docs/plans/` si hay duda).
 
@@ -43,13 +44,17 @@ Al inicio de la respuesta, marca el contexto según `AGENTS.md`:
    - Postgres: `db` solo desde `@/db/client`; migraciones nuevas, nunca editar las aplicadas;
      `git fetch origin main && git rebase origin/main` antes de `pnpm run db:generate`;
      `ON DELETE` explícito; operaciones destructivas solo con confirmación explícita del usuario.
+   - Calidad: cumple `docs/architecture/code-quality.md` y la subsección "Calidad" de la fase.
+     Antes de dar la fase por cerrada, repasa la checklist "Al escribir código" del doc. No
+     desactives reglas de lint para pasar el check: divide el código o justifica en la línea.
    - Bug de producción: primero un test en rojo, que viaja en el mismo cambio que el fix.
    - Si aparece impacto en datos, API, seguridad o comportamiento, sube a Tier 1, lee los docs
      y continúa solo después.
    - No hagas cambios fuera de la fase. Si descubres algo fuera de alcance, repórtalo.
 
 5. **Verifica con los comandos reales**: usa solo los scripts que existan en `package.json`
-   (`lint`, `typecheck`, `test`, `test:coverage`, `db:*`). Si un script todavía no existe
+   (`format`, `format:check`, `lint`, `typecheck`, `test`, `test:coverage`, `db:*`). Formatea
+   con `pnpm run format` antes de verificar. Si un script todavía no existe
    (fase de bases), no lo des por pasado: repórtalo como no verificado. Nunca inventes un resultado.
    - No conectes a Supabase de producción ni uses datos reales. Los tests usan el Proxy de
      Drizzle descrito en `AGENTS.md > Testing Minimums`.

@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/cn";
 
-// Página de desarrollo: solo fuera de producción. Las clases son literales para que
-// Tailwind las genere; la paleta completa llega por @source inline en globals.css.
+// Dev-only page: 404 in production. Classes are literals so Tailwind generates them;
+// the full palette comes from @source inline in globals.css.
 const SEMANTIC_TOKENS = [
   { name: "background", swatch: "bg-background", key: "background" },
   { name: "foreground", swatch: "bg-foreground", key: "foreground" },

@@ -10,6 +10,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [Config and environment](architecture/config-env.md) — variables y conexiones
 - [Security and permissions](architecture/security-permissions.md) — auth y roles
 - [Testing](architecture/testing.md) — estrategia y mínimos de cobertura
+- [Code quality](architecture/code-quality.md) — reglas de calidad de front y back para planes, código y revisión
 
 ## Features
 

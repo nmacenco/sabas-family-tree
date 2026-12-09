@@ -1,0 +1,11 @@
+# Generated or vendored output
+.next/
+coverage/
+drizzle/
+pnpm-lock.yaml
+next-env.d.ts
+tsconfig.tsbuildinfo
+# Markdown docs are hand-formatted (tables, wrapped prose)
+*.md
+# Agent tooling (local settings, skill helpers)
+.claude/

@@ -2,14 +2,7 @@
 // Decisions: docs/decisions/2026-12-08-kinship-and-partnership-model.md,
 // 2026-12-08-partial-dates.md.
 import { sql } from "drizzle-orm";
-import {
-  check,
-  date,
-  index,
-  pgTable,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { check, date, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { persons } from "./persons";
 import { users } from "./users";
 import { DATE_PRECISION, datePrecisionCheck, inList } from "./shared";
@@ -41,12 +34,8 @@ export const partnerships = pgTable(
     ownerId: text("owner_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "date" }),
   },
   (t) => [
@@ -58,10 +47,7 @@ export const partnerships = pgTable(
       "partnerships_start_date_precision_valid",
       inList("start_date_precision", DATE_PRECISION),
     ),
-    check(
-      "partnerships_end_date_precision_valid",
-      inList("end_date_precision", DATE_PRECISION),
-    ),
+    check("partnerships_end_date_precision_valid", inList("end_date_precision", DATE_PRECISION)),
     check(
       "partnerships_start_date_precision_matches_date",
       datePrecisionCheck("start_date", "start_date_precision"),

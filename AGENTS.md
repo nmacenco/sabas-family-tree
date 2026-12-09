@@ -23,12 +23,14 @@ Lee primero los docs canónicos relevantes:
 - `docs/architecture/overview.md`, `docs/architecture/data-model.md`,
   `docs/architecture/config-env.md`, `docs/architecture/security-permissions.md`,
   `docs/architecture/testing.md`.
+- **Si vas a planificar o escribir código** (front o back): `docs/architecture/code-quality.md`.
 - `docs/features/<feature>.md` de la feature afectada (si no existe, la feature no existe).
 - Para UX/UI: `docs/design/ui.md`, `docs/design/components.md`, `docs/design/ux.md`.
 
 **Tier 2 — Cambio visual local sin impacto funcional/datos** (texto, espaciado, color de
 un componente ya documentado). Lectura mínima: el archivo afectado y, si tocas tokens o el
-inventario, `docs/design/ui.md` / `docs/design/components.md`.
+inventario, `docs/design/ui.md` / `docs/design/components.md`. Las reglas de
+`docs/architecture/code-quality.md` aplican igual al código que toques.
 
 **Re-clasifica** si a mitad de implementación aparece impacto en datos, API, seguridad o
 comportamiento: sube a Tier 1 y lee los docs antes de continuar.
@@ -105,6 +107,27 @@ messages/               # <locale>.json para next-intl
 - **Nunca** hardcodees secretos; ninguno en variables `NEXT_PUBLIC_*`.
 - Ramas y commits en inglés: `feature/`, `fix/`, `chore/`; commits convencionales
   (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
+
+---
+
+## Code Quality
+
+`docs/architecture/code-quality.md` es la fuente canónica de calidad de código para front y
+back. Es **obligatorio** al planificar, al escribir código y al revisar. Resumen de las reglas
+duras (el detalle y las checklists están en el doc):
+
+- **TypeScript**: `strict` + `noUncheckedIndexedAccess`; sin `any`, sin `!`, sin `@ts-ignore`;
+  `as` solo justificado en un edge; promesas siempre manejadas; `switch` exhaustivo.
+- **Límites** (lint): 300 líneas por archivo, complejidad 10, profundidad 3, 4 parámetros, sin
+  ternarios anidados. Se supera → se divide, no se desactiva la regla.
+- **Back**: route handlers delgados (Zod + `withAuth` + core + respuesta); lógica en
+  `src/lib/` sin `Request`/`NextResponse`; sin N+1; listados paginados; sin `console.log`.
+- **Front**: `"use client"` en la hoja más pequeña; datos leídos en servidor y pasados como
+  props mínimas; `src/components/**` y `src/hooks/**` no importan DB ni auth (lint); sin
+  estado derivado en `useState`/`useEffect`.
+- **Excepciones**: `eslint-disable-next-line <regla> -- <motivo>` en la línea; nunca por archivo.
+  Cambiar límites exige actualizar el doc (y ADR si es trade-off).
+- **Planes**: cada fase incluye una subsección "Calidad" (ver checklist del doc).
 
 ---
 
@@ -248,7 +271,8 @@ filtres stack traces al cliente):
 
 - **Definition of Ready**: objetivo testeable explícito, scope claro, archivos afectados
   identificados, riesgos visibles.
-- **Ship check**: lint + typecheck + tests en verde; aserciones significativas; migración
+- **Ship check**: lint + typecheck + `format:check` + tests en verde; checklist "Al escribir código" de
+  `docs/architecture/code-quality.md` cumplida; aserciones significativas; migración
   aplicada localmente y reflejada en `data-model.md`; doc de feature creado/actualizado
   (sin doc = bloqueado).
 
@@ -267,6 +291,8 @@ pnpm run lint            # ESLint
 pnpm run typecheck       # tsc --noEmit
 pnpm run test            # Vitest (node), una pasada
 pnpm run test:coverage   # tests + coverage (thresholds)
+pnpm run format          # Prettier: formatea el repo
+pnpm run format:check    # Prettier: falla si hay archivos sin formatear
 pnpm run db:generate     # genera migración desde el schema
 pnpm run db:migrate      # aplica migraciones (session pooler)
 pnpm run db:studio       # Drizzle Studio

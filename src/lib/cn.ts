@@ -1,6 +1,6 @@
 // src/lib/cn.ts
-// Compone clases de Tailwind: descarta valores falsy, une con un espacio y normaliza
-// espacios repetidos. Sin dependencias; no resuelve conflictos entre utilidades.
+// Composes Tailwind classes: drops falsy values, joins with a single space and collapses
+// repeated whitespace. Dependency-free; does not resolve conflicts between utilities.
 export type ClassValue = string | false | null | undefined;
 
 export function cn(...inputs: ClassValue[]): string {
