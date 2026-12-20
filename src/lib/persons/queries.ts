@@ -1,35 +1,36 @@
 // src/lib/persons/queries.ts
 // Data access for persons. Every read filters `deleted_at IS NULL`.
-import { and, asc, count, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, ilike, isNull, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { parentChild, partnerships, persons } from "@/db/schema";
+import { getBiologicalRelativeBirths } from "@/lib/parent-child/queries";
+import { hasBirthOrderConflict } from "@/lib/parent-child/rules";
+import { lockTreeWrites, type Transaction } from "@/lib/tree-lock";
 import { PersonHasRelationshipsError, PersonNotFoundError, PersonValidationError } from "./errors";
 import type { PersonListRow, PersonRow } from "./dto";
+import { personListColumns } from "./list-columns";
 import { escapeLikePattern, type ListPersonsQuery } from "./list-query";
 import { checkPersonRules } from "./rules";
+import { VALIDATION } from "./validation-keys";
 import type { CreatePersonInput, UpdatePersonInput } from "./validators";
 
 const isActive = isNull(persons.deletedAt);
 
-const listColumns = {
-  id: persons.id,
-  givenName: persons.givenName,
-  familyName: persons.familyName,
-  nameStatus: persons.nameStatus,
-  birthDate: persons.birthDate,
-  birthDatePrecision: persons.birthDatePrecision,
-  deathDate: persons.deathDate,
-  deathDatePrecision: persons.deathDatePrecision,
-  inTree: persons.inTree,
+type ListPersonsFilter = Pick<ListPersonsQuery, "q"> & {
+  /** Absent: both tree members and external spouses. */
+  inTree?: boolean;
+  excludeIds?: readonly string[];
 };
 
-export type ListPersonsParams = ListPersonsQuery & { limit: number; offset: number };
+export type ListPersonsParams = ListPersonsFilter & { limit: number; offset: number };
 
-function listFilter({ q, inTree }: ListPersonsQuery): SQL | undefined {
+function listFilter({ q, inTree, excludeIds = [] }: ListPersonsFilter): SQL | undefined {
   // Searching the joined name lets "Ana García" match across both columns.
   const fullName = sql`concat_ws(' ', ${persons.givenName}, ${persons.familyName})`;
   const search = q ? ilike(fullName, `%${escapeLikePattern(q)}%`) : undefined;
-  return and(isActive, eq(persons.inTree, inTree), search);
+  const membership = inTree === undefined ? undefined : eq(persons.inTree, inTree);
+  const exclusion = excludeIds.length > 0 ? notInArray(persons.id, [...excludeIds]) : undefined;
+  return and(isActive, membership, exclusion, search);
 }
 
 export async function listPersons(
@@ -39,7 +40,7 @@ export async function listPersons(
   // Postgres sorts NULLs last in ascending order, as the feature requires.
   const [items, totals] = await Promise.all([
     db
-      .select(listColumns)
+      .select(personListColumns)
       .from(persons)
       .where(where)
       .orderBy(asc(persons.familyName), asc(persons.givenName), asc(persons.id))
@@ -68,9 +69,29 @@ export async function createPerson(input: CreatePersonInput, ownerId: string): P
   return row;
 }
 
+/** A new birth date must keep biological parents older than their children. */
+async function assertBirthOrder(
+  tx: Transaction,
+  person: Pick<PersonRow, "id" | "birthDate" | "birthDatePrecision">,
+): Promise<void> {
+  const birth = { date: person.birthDate, precision: person.birthDatePrecision };
+  const { parents, children } = await getBiologicalRelativeBirths(tx, person.id);
+  const hasConflict =
+    parents.some((parent) => hasBirthOrderConflict(parent, birth)) ||
+    children.some((child) => hasBirthOrderConflict(birth, child));
+  if (hasConflict) {
+    throw new PersonValidationError([
+      { path: ["birthDate"], message: VALIDATION.birthOrderConflict },
+    ]);
+  }
+}
+
 /** Locks the active row, validates the merged record and applies the patch. */
 export async function updatePerson(id: string, patch: UpdatePersonInput): Promise<PersonRow> {
+  const touchesBirth = "birthDate" in patch || "birthDatePrecision" in patch;
   return db.transaction(async (tx) => {
+    // Before the row lock, in the same order as createParentChild, to avoid deadlocks.
+    if (touchesBirth) await lockTreeWrites(tx);
     const [current] = await tx
       .select()
       .from(persons)
@@ -78,8 +99,10 @@ export async function updatePerson(id: string, patch: UpdatePersonInput): Promis
       .for("update");
     if (!current) throw new PersonNotFoundError(id);
 
-    const issues = checkPersonRules({ ...current, ...patch });
+    const merged = { ...current, ...patch };
+    const issues = checkPersonRules(merged);
     if (issues.length > 0) throw new PersonValidationError(issues);
+    if (touchesBirth) await assertBirthOrder(tx, merged);
     if (Object.keys(patch).length === 0) return current;
 
     const [updated] = await tx.update(persons).set(patch).where(eq(persons.id, id)).returning();

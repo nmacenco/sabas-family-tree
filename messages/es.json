@@ -148,7 +148,8 @@
       "dateNotAllowed": "Con la fecha desconocida no se guarda ninguna fecha.",
       "invalidDate": "La fecha no es válida.",
       "invalidYear": "Escribe un año válido de hasta cuatro cifras.",
-      "deathBeforeBirth": "El fallecimiento no puede ser anterior al nacimiento."
+      "deathBeforeBirth": "El fallecimiento no puede ser anterior al nacimiento.",
+      "birthOrderConflict": "Con esta fecha, un padre o madre biológico no habría nacido antes que su hijo. Revisa las fechas o el vínculo."
     },
     "delete": {
       "button": "Borrar",
@@ -159,6 +160,60 @@
       "deleting": "Borrando…",
       "hasRelationships": "No se puede borrar: tiene padres, hijos o parejas registrados. Quita primero esos vínculos.",
       "error": "No se pudo borrar. Inténtalo de nuevo."
+    }
+  },
+  "parentChild": {
+    "parent": {
+      "title": "Padres",
+      "empty": "No hay padres registrados.",
+      "add": "Añadir padre o madre",
+      "newTitle": "Añadir padre o madre"
+    },
+    "child": {
+      "title": "Hijos",
+      "empty": "No hay hijos registrados.",
+      "add": "Añadir hijo o hija",
+      "newTitle": "Añadir hijo o hija"
+    },
+    "kind": {
+      "biological": "Vínculo biológico",
+      "adoptive": "Vínculo adoptivo",
+      "step": "Vínculo de padrastro o madrastra",
+      "unknown": "Vínculo de tipo desconocido"
+    },
+    "form": {
+      "relativeOf": "Ficha de:",
+      "candidates": "Elige una persona",
+      "kind": "Tipo de vínculo",
+      "noCandidates": "No hay personas disponibles para vincular.",
+      "noMatches": "No hay personas disponibles que coincidan con «{q}».",
+      "newPerson": "Nueva persona",
+      "selectPerson": "Elige una persona de la lista.",
+      "submit": "Guardar vínculo",
+      "submitting": "Guardando…",
+      "cancel": "Cancelar"
+    },
+    "validation": {
+      "invalid": "Los datos del vínculo no son válidos.",
+      "selfLink": "Una persona no puede ser su propio padre o madre.",
+      "tooManyBiologicalParents": "El hijo ya tiene dos padres biológicos registrados.",
+      "birthOrderConflict": "Un padre o madre biológico tiene que haber nacido en un año anterior al de su hijo. Revisa las fechas o el tipo de vínculo.",
+      "cycle": "Este vínculo haría que una persona fuera antepasada de sí misma."
+    },
+    "errors": {
+      "duplicate": "Estas dos personas ya tienen este vínculo.",
+      "notFound": "Alguna de las dos personas ya no existe o fue borrada.",
+      "generic": "No se pudo guardar el vínculo. Inténtalo de nuevo."
+    },
+    "remove": {
+      "button": "Quitar",
+      "buttonLabel": "Quitar el vínculo con {name}",
+      "confirmTitle": "¿Quitar el vínculo con {name}?",
+      "confirmBody": "Solo se quita el vínculo. Las dos personas seguirán registradas.",
+      "confirm": "Sí, quitar",
+      "cancel": "Cancelar",
+      "removing": "Quitando…",
+      "error": "No se pudo quitar el vínculo. Inténtalo de nuevo."
     }
   }
 }

@@ -1,6 +1,6 @@
 # Feature: persons
 
-> Estado: shipped · Última actualización: 2026-12-09 · Plan: [persons](../plans/persons.md)
+> Estado: shipped · Última actualización: 2026-12-20 · Plan: [persons](../plans/persons.md)
 
 ## Scope / Purpose
 
@@ -103,6 +103,9 @@ Reglas de negocio:
 - **PATCH:** el esquema se deriva con `partialWithoutDefaults`. Las reglas que cruzan campos se
   validan en `updatePerson` sobre el registro actual (bloqueado con `SELECT … FOR UPDATE`)
   mezclado con el parche. El formulario siempre envía todos los campos.
+- **Orden de nacimiento:** si el parche trae la fecha de nacimiento, no puede dejar a un padre
+  biológico nacido el mismo año o después que su hijo → `400 birthOrderConflict`
+  ([parent-child](parent-child.md)).
 - **Borrado:** en una transacción, bloquea la fila y comprueba `parent_child` (como padre o
   hijo) y `partnerships` (como A o B) activos; si hay alguno, `409 HAS_RELATIONSHIPS`.
 
@@ -148,7 +151,8 @@ Claves en `messages/es.json`:
 - `persons.form.*`: títulos, secciones, etiquetas de precisión/año, aviso de fallecimiento,
   errores de guardado, botones.
 - `persons.validation.*`: `invalid`, `tooLong`, `knownNameRequired`, `dateRequired`,
-  `dateNotAllowed`, `invalidDate`, `invalidYear`, `deathBeforeBirth`.
+  `dateNotAllowed`, `invalidDate`, `invalidYear`, `deathBeforeBirth`,
+  `birthOrderConflict`.
 - `persons.delete.*`: botón, diálogo de confirmación, `hasRelationships`, error.
 - `common.loading`, `common.pagination.*`, `common.errors.*`, `home.personsLink`.
 
@@ -189,5 +193,5 @@ Criterios de aceptación:
 - **Concurrencia del borrado y del PATCH:** el `FOR UPDATE` no lo ejercita el mock de Drizzle;
   requiere test de integración contra Postgres (ver `data-model.md > Pendientes`).
 - **Borrado frente a alta de vínculos:** el bloqueo de la fila de la persona solo evita la
-  carrera si la feature de vínculos y parejas también bloquea (`FOR UPDATE`) las filas de las
-  personas que enlaza. Requisito para esas features.
+  carrera si quien enlaza personas también bloquea (`FOR UPDATE`) sus filas. La feature de vínculos
+  ya lo hace; sigue siendo requisito para la de parejas.

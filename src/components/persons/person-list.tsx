@@ -2,19 +2,10 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { PersonListItem } from "@/lib/persons/dto";
+import { PersonLifespan } from "./person-lifespan";
 import { PersonName } from "./person-name";
 
 type PersonListProps = { items: readonly PersonListItem[] };
-
-function Lifespan({ birthYear, deathYear }: Pick<PersonListItem, "birthYear" | "deathYear">) {
-  const t = useTranslations("persons.list");
-  if (!birthYear && !deathYear) return null;
-  return (
-    <span className="text-sm text-muted-foreground">
-      {t("lifespan", { birth: birthYear ?? "?", death: deathYear ?? "" })}
-    </span>
-  );
-}
 
 export function PersonList({ items }: PersonListProps) {
   const t = useTranslations("persons.list");
@@ -32,7 +23,7 @@ export function PersonList({ items }: PersonListProps) {
                 <span className="ml-2 text-xs text-muted-foreground">{t("externalBadge")}</span>
               )}
             </span>
-            <Lifespan birthYear={item.birthYear} deathYear={item.deathYear} />
+            <PersonLifespan birthYear={item.birthYear} deathYear={item.deathYear} />
           </Link>
         </li>
       ))}

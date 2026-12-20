@@ -94,7 +94,9 @@ Restricciones:
 - `CHECK (child_id <> parent_id)`.
 
 Máximo de dos padres `biological` y ausencia de ciclos se validan en la aplicación, dentro de
-`db.transaction` con bloqueo de la fila del hijo.
+`db.transaction`, con el bloqueo único del árbol y las filas de ambas personas bloqueadas. Igual el
+orden de nacimiento de los padres `biological`
+([ADR](../decisions/2026-12-20-tree-write-lock-and-birth-order.md)).
 
 ### `partnerships` (implementada; migración aplicada el 2026-12-09)
 
@@ -145,5 +147,5 @@ van en una transacción con la fila de la persona bloqueada (`FOR UPDATE`).
 
 - **Normalización de pareja:** decidir el orden canónico de `person_a_id`/`person_b_id` para
   impedir parejas duplicadas entre filas activas.
-- **Test de concurrencia:** el bloqueo `SELECT … FOR UPDATE` no lo ejercita el mock de Drizzle;
+- **Test de concurrencia:** los bloqueos (`SELECT … FOR UPDATE` y `lockTreeWrites`) no los ejercita el mock de Drizzle;
   requiere test de integración contra Postgres o aceptar el riesgo residual.

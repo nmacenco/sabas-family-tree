@@ -1,13 +1,12 @@
 // src/db/schema/parent-child.ts
 // Decisions: docs/decisions/2026-12-08-kinship-and-partnership-model.md,
-// 2026-12-08-tree-integrity-validation.md.
+// 2026-12-08-tree-integrity-validation.md, 2026-12-20-tree-write-lock-and-birth-order.md.
 import { sql } from "drizzle-orm";
 import { check, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { persons } from "./persons";
 import { users } from "./users";
+import { PARENT_CHILD_KIND } from "./enums";
 import { inList } from "./shared";
-
-const KIND = ["biological", "adoptive", "step", "unknown"] as const;
 
 export const parentChild = pgTable(
   "parent_child",
@@ -21,7 +20,7 @@ export const parentChild = pgTable(
     parentId: text("parent_id")
       .notNull()
       .references(() => persons.id, { onDelete: "restrict" }),
-    kind: text("kind", { enum: KIND }).notNull(),
+    kind: text("kind", { enum: PARENT_CHILD_KIND }).notNull(),
     ownerId: text("owner_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
@@ -39,6 +38,6 @@ export const parentChild = pgTable(
     index("parent_child_parent_id_idx").on(t.parentId),
     index("parent_child_owner_id_idx").on(t.ownerId),
     check("parent_child_no_self_link", sql`child_id <> parent_id`),
-    check("parent_child_kind_valid", inList("kind", KIND)),
+    check("parent_child_kind_valid", inList("kind", PARENT_CHILD_KIND)),
   ],
 );

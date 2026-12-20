@@ -23,6 +23,8 @@ concurrentes rompan estas reglas.
      tras bloquear la fila del hijo (`SELECT … FOR UPDATE`). Así dos escrituras simultáneas
      sobre el mismo hijo se serializan. Las comprobaciones de ciclo también bloquean el padre
      propuesto, porque el ciclo depende de ambos extremos.
+     *Ampliado el 2026-12-20:* esto no evita ciclos entre pares distintos; se añade un bloqueo único
+     ([tree-write-lock-and-birth-order](2026-12-20-tree-write-lock-and-birth-order.md)).
 2. **Restricciones en la base** como última defensa:
    - `UNIQUE (child_id, parent_id) WHERE deleted_at IS NULL`: índice único parcial, para que
      un vínculo borrado lógicamente no impida volver a crear el mismo par.

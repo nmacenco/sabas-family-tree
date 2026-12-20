@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { mapDbError } from "@/lib/db-error";
 
@@ -9,6 +10,13 @@ describe("mapDbError", () => {
       ok: false,
       error: { code: "DUPLICATE", message: "Resource already exists" },
     });
+  });
+
+  it("maps a unique violation wrapped by Drizzle to DUPLICATE/409", async () => {
+    const cause = Object.assign(new Error("duplicate key"), { code: "23505" });
+    const res = mapDbError(new DrizzleQueryError("insert into persons", [], cause));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error.code).toBe("DUPLICATE");
   });
 
   it("maps any other coded database error to DB_ERROR/500 without leaking details", async () => {

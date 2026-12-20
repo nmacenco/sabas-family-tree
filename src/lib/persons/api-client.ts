@@ -2,21 +2,13 @@
 // Browser calls to /api/v1/persons used by the client components. Responses are narrowed
 // with Zod: the envelope is external input.
 import { z } from "zod/v4";
+import { NETWORK_ERROR, readApiError } from "@/lib/api-client";
 import { issuesToFieldErrors, type FieldErrors } from "./form-values";
 import type { CreatePersonPayload } from "./validators";
 
 const API_BASE = "/api/v1/persons";
 
 const successSchema = z.object({ ok: z.literal(true), data: z.object({ id: z.string() }) });
-const errorSchema = z.object({
-  ok: z.literal(false),
-  error: z.object({
-    code: z.string(),
-    issues: z
-      .array(z.object({ path: z.array(z.union([z.string(), z.number()])), message: z.string() }))
-      .optional(),
-  }),
-});
 
 export type SaveResult =
   | { status: "saved"; id: string }
@@ -24,14 +16,6 @@ export type SaveResult =
   | { status: "failed"; code: string };
 
 export type DeleteResult = { status: "deleted" } | { status: "failed"; code: string };
-
-/** Client-only code for a request that never reached the API (offline, DNS…). */
-export const NETWORK_ERROR = "NETWORK_ERROR";
-
-async function readApiError(res: Response): Promise<z.infer<typeof errorSchema>["error"]> {
-  const parsed = errorSchema.safeParse(await res.json().catch(() => null));
-  return parsed.success ? parsed.data.error : { code: "SERVER_ERROR" };
-}
 
 /** POST when `personId` is absent, PATCH otherwise. */
 export async function savePerson(

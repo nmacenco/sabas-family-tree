@@ -10,6 +10,7 @@ export const VALIDATION = {
   invalidDate: "persons.validation.invalidDate",
   invalidYear: "persons.validation.invalidYear",
   deathBeforeBirth: "persons.validation.deathBeforeBirth",
+  birthOrderConflict: "persons.validation.birthOrderConflict",
 } as const;
 
 export type ValidationKey = (typeof VALIDATION)[keyof typeof VALIDATION];

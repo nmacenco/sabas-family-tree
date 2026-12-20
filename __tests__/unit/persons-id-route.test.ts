@@ -102,6 +102,53 @@ describe("PATCH /api/v1/persons/:id", () => {
   });
 });
 
+describe("PATCH /api/v1/persons/:id birth order of biological relatives", () => {
+  const patch = { birthDate: "1980-01-01", birthDatePrecision: "year" };
+  const request = () => jsonRequest(PATH, "PATCH", patch);
+  const conflict = [{ path: ["birthDate"], message: "persons.validation.birthOrderConflict" }];
+
+  function relativeBornIn(year: number) {
+    const person = { birthDate: `${year}-01-01`, birthDatePrecision: "year" };
+    return { linkId: "link-1", kind: "biological", person };
+  }
+
+  it("returns 400 when a biological parent would be younger", async () => {
+    dbMock.queue([], [buildPersonRow()], [relativeBornIn(1985)], []);
+    const res = await PATCH(request(), ctx);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.issues).toEqual(conflict);
+    expect(dbMock.methods()).not.toContain("update");
+  });
+
+  it("returns 400 when a biological child would be older", async () => {
+    dbMock.queue([], [buildPersonRow()], [], [relativeBornIn(1975)]);
+    const res = await PATCH(request(), ctx);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.issues).toEqual(conflict);
+  });
+
+  it("takes the tree lock before the row lock and updates a coherent date", async () => {
+    dbMock.queue(
+      [],
+      [buildPersonRow()],
+      [relativeBornIn(1950)],
+      [relativeBornIn(2005)],
+      [buildPersonRow({ birthDate: "1980-01-01", birthDatePrecision: "year" })],
+    );
+    const res = await PATCH(request(), ctx);
+    expect(res.status).toBe(200);
+    const methods = dbMock.methods();
+    expect(methods.indexOf("execute")).toBeGreaterThan(-1);
+    expect(methods.indexOf("execute")).toBeLessThan(methods.indexOf("for"));
+  });
+
+  it("does not take the tree lock when the birth date is not sent", async () => {
+    dbMock.queue([buildPersonRow()], [buildPersonRow({ notes: "x" })]);
+    await PATCH(jsonRequest(PATH, "PATCH", { notes: "x" }), ctx);
+    expect(dbMock.methods()).not.toContain("execute");
+  });
+});
+
 describe("DELETE /api/v1/persons/:id", () => {
   it("returns 401 without a session", async () => {
     mockedGetSession.mockResolvedValue(null);

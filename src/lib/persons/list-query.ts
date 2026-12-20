@@ -45,6 +45,11 @@ export function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+/** Non-default filters that a new search must keep (hidden inputs of the search form). */
+export function keptFilterParams({ inTree }: ListPersonsQuery): Record<string, string> {
+  return inTree ? {} : { inTree: "false" };
+}
+
 /** Href of a list page keeping the current filters; page 1 and default filters are omitted. */
 export function buildListHref(query: ListPersonsQuery, page: number): string {
   const params = new URLSearchParams();

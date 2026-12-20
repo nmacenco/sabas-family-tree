@@ -1,6 +1,6 @@
 # Component inventory
 
-> Estado: vigente · Última actualización: 2026-12-09
+> Estado: vigente · Última actualización: 2026-12-20
 
 Registra los componentes disponibles, su propósito, anatomía, props y cuándo reutilizarlos.
 Antes de crear un componente, consulta esta lista y reutiliza lo existente.
@@ -93,6 +93,18 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Cuándo reutilizar:** listados paginados por query string.
 - **Estados:** sin página anterior/siguiente → hueco en lugar del enlace.
 
+### `ConfirmDialog`
+
+- **Ruta:** `src/components/ui/confirm-dialog.tsx` (`"use client"`)
+- **Propósito:** botón que pide confirmación antes de una acción destructiva.
+- **Anatomía:** `Button` que abre un `<dialog>` modal con título, texto, error, cancelar y confirmar.
+- **Props:** `trigger: { label, ariaLabel?, variant? }` (variante por defecto `danger`), `title`,
+  `body`, `confirmLabel`, `pendingLabel`, `cancelLabel` (textos ya traducidos) y `onConfirm`, que
+  resuelve al mensaje de error o a `null` si fue bien (y entonces se cierra).
+- **Cuándo reutilizar:** borrar o quitar algo. No para formularios ni avisos.
+- **Estados:** en curso (confirmar, cancelar y volver a abrir quedan deshabilitados y Escape
+  no cierra el diálogo), error dentro del diálogo con opción de reintentar.
+
 ### Composiciones de personas (`src/components/persons/`)
 
 ### `PersonName`
@@ -114,14 +126,24 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Cuándo reutilizar:** listados de personas. El estado vacío lo pinta la página.
 - **Estados:** —
 
+### `PersonLifespan`
+
+- **Ruta:** `src/components/persons/person-lifespan.tsx`
+- **Propósito:** años de nacimiento y fallecimiento («1921 – 1999»).
+- **Anatomía:** texto secundario; nada si se desconocen ambos años.
+- **Props:** `birthYear`, `deathYear` (ya formateados, o `null`).
+- **Cuándo reutilizar:** filas de personas.
+- **Estados:** —
+
 ### `PersonSearch`
 
 - **Ruta:** `src/components/persons/person-search.tsx`
-- **Propósito:** buscador por nombre del listado.
+- **Propósito:** buscador de personas por nombre.
 - **Anatomía:** `<form method="get" role="search">` con etiqueta, input `q` y botón. Funciona sin
   JavaScript (Server Component).
-- **Props:** `defaultQuery`, `includeExternal` (conserva `inTree=false`).
-- **Cuándo reutilizar:** solo el listado de personas.
+- **Props:** `action` (ruta que recibe `?q=`), `defaultQuery`, `hiddenParams?` (otros parámetros que
+  la búsqueda conserva).
+- **Cuándo reutilizar:** listado de personas y elección de un familiar.
 - **Estados:** —
 
 ### `PersonDetails` y `PartialDateText`
@@ -152,8 +174,7 @@ Copia esta plantilla para cada componente nuevo del inventario:
 
 - **Ruta:** `src/components/persons/delete-person-button.tsx` (`"use client"`)
 - **Propósito:** borrado lógico con confirmación.
-- **Anatomía:** botón `danger` que abre un `<dialog>` modal con título, texto, cancelar y
-  confirmar.
+- **Anatomía:** `ConfirmDialog`; al terminar vuelve al listado.
 - **Props:** `personId`.
 - **Cuándo reutilizar:** solo la ficha de persona.
 - **Estados:** borrando (deshabilitado), error genérico o «tiene vínculos» (`409`).
@@ -166,3 +187,36 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Props:** ninguna.
 - **Cuándo reutilizar:** páginas que requieren sesión; si lo usa otra feature, pasa a `ui/`.
 - **Estados:** —
+
+### Composiciones de vínculos (`src/components/parent-child/`)
+
+### `RelativesSection`
+
+- **Ruta:** `src/components/parent-child/relatives-section.tsx`
+- **Propósito:** padres o hijos de una persona en su ficha.
+- **Anatomía:** título, enlace de añadir y `<ul>` de filas con un enlace (nombre, tipo de
+  vínculo y años) y `RemoveLinkButton`.
+- **Props:** `personId`, `role` (`"parent" | "child"`), `items: RelativeItem[]`.
+- **Cuándo reutilizar:** ficha de persona.
+- **Estados:** vacío (texto).
+
+### `LinkRelativeForm`
+
+- **Ruta:** `src/components/parent-child/link-relative-form.tsx` (`"use client"`)
+- **Propósito:** vincular una persona existente como padre/madre o hijo/a.
+- **Anatomía:** `<fieldset>` con un radio por candidato, selector de tipo, cancelar y guardar.
+  El error por falta de selección se asocia al grupo con `aria-describedby` y desaparece al elegir.
+  La página usa `Pagination` para recorrer los candidatos.
+- **Props:** `personId`, `role`, `candidates: PersonListItem[]`.
+- **Cuándo reutilizar:** solo el alta de vínculos. Sin candidatos, el aviso lo pinta la página.
+- **Estados:** enviando («Guardando…», deshabilitado), error de regla, duplicado o general.
+
+### `RemoveLinkButton`
+
+- **Ruta:** `src/components/parent-child/remove-link-button.tsx` (`"use client"`)
+- **Propósito:** quitar un vínculo con confirmación.
+- **Anatomía:** `ConfirmDialog` con botón `secondary`; su etiqueta accesible y el título nombran a la
+  persona. Al terminar refresca la ficha.
+- **Props:** `linkId`, `personName` (texto ya resuelto, también si se desconoce).
+- **Cuándo reutilizar:** filas de `RelativesSection`.
+- **Estados:** quitando (deshabilitado), error genérico.

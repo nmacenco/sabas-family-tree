@@ -12,6 +12,7 @@ import { toPersonListItem } from "@/lib/persons/dto";
 import {
   buildListHref,
   DEFAULT_LIST_PERSONS_QUERY,
+  keptFilterParams,
   parseListPersonsQuery,
   toUrlSearchParams,
 } from "@/lib/persons/list-query";
@@ -41,7 +42,11 @@ export default async function PersonsPage({ searchParams }: PersonsPageProps) {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
         <LinkButton href="/persons/new">{t("newPerson")}</LinkButton>
       </header>
-      <PersonSearch defaultQuery={query.q ?? ""} includeExternal={!query.inTree} />
+      <PersonSearch
+        action="/persons"
+        defaultQuery={query.q ?? ""}
+        hiddenParams={keptFilterParams(query)}
+      />
       <p className="text-sm text-muted-foreground">{t("count", { total })}</p>
       {items.length === 0 ? (
         <Alert className="flex flex-col gap-3">
