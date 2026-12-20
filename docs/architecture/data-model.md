@@ -1,6 +1,6 @@
 # Data model
 
-> Estado: draft · Última actualización: 2026-12-09 (migraciones aplicadas en Supabase)
+> Estado: draft · Última actualización: 2026-12-09 (índice de listado de `persons` aplicado)
 
 ## Conventions
 
@@ -62,6 +62,13 @@ Archivo: `src/db/schema/persons.ts`. Migración `drizzle/*_busy_pepper_potts.sql
 | `created_at` | `timestamptz` | `NOT NULL`, default `now()`. |
 | `updated_at` | `timestamptz` | `NOT NULL`, default `now()`, trigger de UPDATE (SQL custom). |
 | `deleted_at` | `timestamptz` | Nullable. Borrado lógico. |
+
+Índices: `persons_owner_id_idx` (`owner_id`) y `persons_family_given_name_idx` sobre
+`(family_name, given_name) WHERE deleted_at IS NULL`, para el orden del listado (migración
+`drizzle/1796850642_special_talisman.sql`, aplicada el 2026-12-09).
+
+Los valores de los enums (`name_status`, `sex`, `review_status`, precisiones de fecha) viven en
+`src/db/schema/enums.ts`, sin dependencias, para que `src/lib` y la UI los reutilicen.
 
 Reglas: `display_name` se calcula, no se almacena. La generación no se almacena (ver
 [record-lifecycle](../decisions/2026-12-08-record-lifecycle.md)).
@@ -127,11 +134,15 @@ Una persona con dos cónyuges tiene dos filas. Un cónyuge externo al árbol es 
 Consultas de ascendientes y descendientes: recursivas sobre `parent_child`, excluyendo filas
 con `deleted_at` no nulo.
 
+## Borrado lógico de personas
+
+Resuelto el 2026-12-09 ([persons](../features/persons.md), decisión 1): borrar una persona con
+filas activas en `parent_child` (como padre o hijo) o `partnerships` (como A o B) se **bloquea**
+con `409 HAS_RELATIONSHIPS`; no hay cascada lógica. La comprobación y el `deleted_at = now()`
+van en una transacción con la fila de la persona bloqueada (`FOR UPDATE`).
+
 ## Pendientes
 
-- **Borrado en cascada lógica:** qué pasa con `parent_child` y `partnerships` cuando se borra
-  lógicamente una persona. Propuesta en [persons](../features/persons.md) (decisión abierta 1:
-  bloquear con `409` mientras tenga vínculos activos).
 - **Normalización de pareja:** decidir el orden canónico de `person_a_id`/`person_b_id` para
   impedir parejas duplicadas entre filas activas.
 - **Test de concurrencia:** el bloqueo `SELECT … FOR UPDATE` no lo ejercita el mock de Drizzle;

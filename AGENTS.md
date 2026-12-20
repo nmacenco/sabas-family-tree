@@ -5,9 +5,8 @@ Next.js (App Router) + React + TypeScript `strict` + Tailwind CSS + Postgres (Su
 con `postgres` (postgres.js) + Drizzle ORM, validación con Zod, i18n con `next-intl`,
 tests con Vitest (`node`). Gestor de paquetes canónico: `pnpm` (ver ADR `docs/decisions/2026-12-05-package-manager-pnpm.md`).
 
-**Estado actual**: fase de bases. Hay contrato, docs, convenciones y scaffold Next.js (schema
-inicial, helpers de API, tokens de color y reglas de diseño), pero todavía **no hay features**
-de producto. La guía de scaffold y el blueprint de origen viven en `docs/blueprint/`.
+**Estado actual**: núcleo del árbol (Milestone 3). Hay contrato, docs, convenciones, scaffold
+Next.js y la primera feature de producto: [persons](docs/features/persons.md). La guía de scaffold y el blueprint de origen viven en `docs/blueprint/`.
 
 Este archivo es el **contrato operativo**. Si respondes sin seguir el protocolo de abajo,
 estás incumpliendo las reglas del repo.
@@ -78,7 +77,7 @@ src/
     api-helpers.ts      # envelope, withAuth, parsePagination, taxonomía de errores
     patch.ts            # partialWithoutDefaults (security edge, 100% coverage)
     auth.ts             # stub de sesión: getSession()
-    validators.ts       # esquemas Zod por entidad
+    <feature>/          # core de la feature: validators.ts (Zod), queries.ts, reglas puras
     # + parsers/formatters puros
   types/                # tipos compartidos
 drizzle/                # migraciones generadas (inmutables)
@@ -173,6 +172,7 @@ filtres stack traces al cliente):
 | FORBIDDEN        | 403  | Con sesión, sin permiso                          |
 | NOT_FOUND        | 404  | Recurso inexistente                              |
 | DUPLICATE        | 409  | Violación de unique de Postgres (`23505`)        |
+| HAS_RELATIONSHIPS | 409 | Borrado bloqueado: la persona tiene vínculos activos (`parent_child`/`partnerships`) |
 | DB_ERROR         | 500  | Error de base de datos                           |
 | SERVER_ERROR     | 500  | Error inesperado                                 |
 
@@ -295,6 +295,7 @@ pnpm run format          # Prettier: formatea el repo
 pnpm run format:check    # Prettier: falla si hay archivos sin formatear
 pnpm run db:generate     # genera migración desde el schema
 pnpm run db:migrate      # aplica migraciones (session pooler)
+pnpm run db:seed         # usuario de desarrollo + personas inventadas (idempotente)
 pnpm run db:studio       # Drizzle Studio
 ```
 

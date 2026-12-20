@@ -1,6 +1,6 @@
 # Feature: persons
 
-> Estado: draft · Última actualización: 2026-12-09
+> Estado: shipped · Última actualización: 2026-12-09 · Plan: [persons](../plans/persons.md)
 
 ## Scope / Purpose
 
@@ -15,143 +15,170 @@ Incluye:
 - Listado paginado de personas activas, con búsqueda por nombre.
 - Ficha básica: los datos de la persona, sin familia.
 - Edición de cualquier campo.
-- Borrado lógico (`deleted_at`).
+- Borrado lógico (`deleted_at`), bloqueado si la persona tiene vínculos activos.
 
 No-goals (van en otras features del [roadmap](../plans/roadmap.md)):
 
 - Padres, hijos, hermanos y parejas: features de vínculos, parejas y ficha con familia.
-- Alta de cónyuges externos (`in_tree = false`): se crean desde la feature de parejas. Aquí
-  solo se muestran y editan si ya existen.
+- Alta de cónyuges externos (`in_tree = false`) desde la feature de parejas. Aquí se pueden
+  marcar como externos en el formulario y se listan con `?inTree=false`.
 - Restaurar borrados (papelera), cola de revisión y filtros avanzados: Milestone 4.
 - Fotos, historial de cambios, importación: Milestone 5 o fuera de alcance.
 - Control de edición concurrente: en v1 gana la última escritura (ver Riesgos).
 
-## Decisiones abiertas
+## Decisiones (resueltas el 2026-12-09)
 
-Requieren confirmación antes de escribir el plan. Entre paréntesis, la propuesta.
-
-1. **Borrar una persona con vínculos activos** (cierra el pendiente «borrado en cascada lógica»
-   de `data-model.md`). Propuesta: **bloquear** con `409` y un código nuevo
-   `HAS_RELATIONSHIPS`, que hay que añadir a la taxonomía de `AGENTS.md`. Primero se quitan sus
-   vínculos y luego la persona. Alternativa descartada: borrar en cascada los vínculos, que
-   deja huecos en el árbol sin que el usuario lo vea.
-2. **Usuario de desarrollo para `owner_id`.** `owner_id` es FK obligatoria a `users`, y la tabla
-   `users` está vacía. El stub de `getSession()` devuelve un id fijo. Propuesta: crear
-   `scripts/seed.ts` (idempotente, datos inventados) que inserte ese usuario, más algunas
-   personas de ejemplo. Sin esto, cualquier alta falla con FK.
-3. **Mutaciones por route handlers REST o por server actions.** Propuesta: **route handlers**
-   en `/api/v1/persons`, porque `withAuth`, el envelope y la taxonomía de errores ya existen
-   para ellos y los tests de `AGENTS.md > Testing Minimums` están pensados para ellos. Los
-   formularios (client components) llaman a la API con `fetch`.
+1. **Borrar una persona con vínculos activos:** se **bloquea** con `409 HAS_RELATIONSHIPS`
+   (código añadido a la taxonomía de `AGENTS.md`). Primero se quitan sus vínculos y luego la
+   persona. Se descartó la cascada lógica: deja huecos en el árbol sin que el usuario lo vea.
+2. **Usuario de desarrollo para `owner_id`:** `scripts/seed.ts` (`pnpm run db:seed`) inserta el
+   usuario fijo del stub (`DEV_USER_ID` en `src/lib/auth.ts`) y 8 personas inventadas. Es
+   idempotente: si el usuario ya tiene personas, no inserta más.
+3. **Mutaciones:** route handlers REST en `/api/v1/persons`. Los formularios (client
+   components) llaman a la API con `fetch` y después `router.push` + `router.refresh()`.
 
 ## Architecture / Flow
 
 ```
 Lectura:   page (Server Component) → getSession() → src/lib/persons/queries.ts → db
-Escritura: form ("use client") → fetch /api/v1/persons[/id] → withAuth → Zod → queries → db
+Escritura: form ("use client") → src/lib/persons/api-client.ts → fetch /api/v1/persons[/id]
+           → withAuth → Zod → queries → db
 ```
-
-Archivos previstos:
 
 | Archivo | Rol |
 | --- | --- |
-| `src/app/persons/page.tsx` | Listado + búsqueda (`?q=`, `?page=`). |
+| `src/app/persons/page.tsx` | Listado + búsqueda (`?q=`, `?inTree=`, `?page=`). Estado vacío con CTA. |
+| `src/app/persons/loading.tsx`, `error.tsx` | Estados de carga y error de la sección. |
 | `src/app/persons/new/page.tsx` | Alta. |
-| `src/app/persons/[id]/page.tsx` | Ficha básica. 404 si no existe o está borrada. |
+| `src/app/persons/[id]/page.tsx` (+ `not-found.tsx`) | Ficha básica con editar y borrar. 404 si no existe o está borrada. |
 | `src/app/persons/[id]/edit/page.tsx` | Edición. |
 | `src/app/api/v1/persons/route.ts` | `GET` listado, `POST` alta. |
 | `src/app/api/v1/persons/[id]/route.ts` | `GET`, `PATCH`, `DELETE`. |
-| `src/lib/persons/validators.ts` | Esquemas Zod de create/update. |
-| `src/lib/persons/queries.ts` | Acceso a datos (list, get, create, update, softDelete). |
-| `src/lib/partial-date.ts` | Funciones puras: fecha parcial ↔ entrada de formulario, formateo. |
+| `src/db/schema/enums.ts` | Listas de enums (fuente única; sin dependencias). |
+| `src/lib/partial-date.ts` | Fechas parciales: validación, formateo, conversión de formulario, orden. |
 | `src/lib/persons/display-name.ts` | Nombre visible calculado (no se almacena). |
-| `src/components/persons/person-form.tsx` | Formulario compartido alta/edición. |
-| `src/components/ui/*` | Primitivas que hagan falta (botón, campo, select). Se registran en `docs/design/components.md`. |
+| `src/lib/persons/dto.ts` | `toPersonDto` (única serialización) y `toPersonListItem`. |
+| `src/lib/persons/list-query.ts` | Zod de `q`/`inTree`, escape de `LIKE`, hrefs de paginación. |
+| `src/lib/persons/rules.ts` | Reglas que cruzan campos (`checkPersonRules`). |
+| `src/lib/persons/validators.ts` | `createPersonSchema`, `updatePersonSchema`. |
+| `src/lib/persons/validation-keys.ts` | Mensajes de validación como claves i18n. |
+| `src/lib/persons/queries.ts` | `listPersons`, `getPerson`, `createPerson`, `updatePerson`, `softDeletePerson`. |
+| `src/lib/persons/errors.ts` | Errores de dominio (`PersonNotFoundError`, `PersonValidationError`, `PersonHasRelationshipsError`). |
+| `src/lib/persons/to-api-response.ts` | Edge: errores de dominio → taxonomía (100% coverage). |
+| `src/lib/persons/form-values.ts` | Persona ⇄ estado del formulario ⇄ payload. |
+| `src/lib/persons/api-client.ts` | Llamadas `fetch` del navegador, respuesta validada con Zod. |
+| `src/lib/persons/enums.ts` | Reexporta los enums para la UI (que no puede importar `@/db/*`). |
+| `src/lib/request-body.ts` | `readJsonBody`: JSON mal formado → `400`, no `500`. |
+| `src/components/persons/*` | Ver [components.md](../design/components.md). |
 
 Reglas de negocio:
 
 - **Nombre:** si `name_status = known`, hace falta `given_name` o `family_name` (también hay
   `CHECK` en la base). Con `unknown`, los dos pueden ir vacíos. El nombre visible se calcula:
   `given_name family_name`. Con `unknown` se muestra «Nombre desconocido» y con `doubtful`
-  se añade una marca de duda.
+  se añade «(nombre dudoso)».
+- **Textos:** se recortan; un texto vacío se guarda como `null`. Máximos: nombre y apellidos
+  200, lugares 200, notas de fecha 500, notas 5000.
 - **Fechas parciales** ([ADR](../decisions/2026-12-08-partial-dates.md)): el formulario pide la
-  precisión primero. `exact` pide una fecha completa; `year` y `approx` piden solo el año, que se
-  guarda como `AAAA-01-01`; `unknown` no pide fecha. La nota es libre. Se muestra el año cuando
-  la precisión no es `exact`, con `~` delante si es `approx`.
+  precisión primero. `exact` pide una fecha completa (fecha de calendario real); `year` y
+  `approx` piden solo el año, que se guarda como `AAAA-01-01`; `unknown` no admite fecha. La
+  nota es libre. En el listado se muestra el año, con `~` delante si es `approx`; en la ficha,
+  la fecha completa si es `exact`.
 - **Coherencia de fechas:** si hay nacimiento y fallecimiento, el año de fallecimiento no puede
   ser anterior al de nacimiento. Con precisión `exact` en las dos, se compara la fecha completa.
-- **Fallecimiento implica no viva:** si se registra fecha o lugar de fallecimiento e
-  `is_living` no es `false`, el formulario propone marcar `is_living = false`; no se cambia
+- **Fallecimiento implica no viva:** si hay fecha o lugar de fallecimiento e `is_living` no es
+  `false`, el formulario muestra un aviso con el botón «Marcar como fallecida»; no se cambia
   solo.
 - **`is_living`** tiene tres valores en la interfaz: sí, no, no se sabe (`null`). Según el
   [ADR de privacidad](../decisions/2026-12-08-access-and-living-persons-privacy.md), `null`
   cuenta como viva.
-- **Privacidad:** en v1 toda lectura requiere sesión y todos los roles ven el árbol completo,
-  así que no se oculta ningún campo. La serialización pasa por una única función (`toPersonDto`)
-  para que la ocultación de fechas y lugares de personas vivas se añada en un solo sitio cuando
-  exista acceso sin sesión.
-- **Listado:** solo filas con `deleted_at IS NULL`. Por defecto muestra solo `in_tree = true`.
-  Orden: `family_name`, `given_name` (nulos al final). Búsqueda: `ilike` sobre `given_name` y
-  `family_name`.
-- **PATCH:** el esquema se deriva con `partialWithoutDefaults`. Las reglas que cruzan campos
-  (precisión ↔ fecha, nombre conocido, coherencia de fechas) se validan sobre el resultado de
-  mezclar el registro actual con el parche, no solo sobre el parche.
+- **Privacidad:** en v1 toda lectura requiere sesión (las páginas muestran un aviso sin sesión)
+  y todos los roles ven el árbol completo. La serialización pasa por `toPersonDto`, que no
+  expone `ownerId` ni `deletedAt`; la ocultación de fechas y lugares de personas vivas se
+  añadirá ahí cuando exista acceso sin sesión.
+- **Listado:** solo filas con `deleted_at IS NULL`. Por defecto solo `in_tree = true`
+  (`?inTree=false` lista los externos). Orden: `family_name`, `given_name` (nulos al final),
+  `id`. Búsqueda: `ilike` sobre `concat_ws(' ', given_name, family_name)`, con los comodines
+  `%`/`_` escapados. 25 por página (máx. 100 en la API).
+- **PATCH:** el esquema se deriva con `partialWithoutDefaults`. Las reglas que cruzan campos se
+  validan en `updatePerson` sobre el registro actual (bloqueado con `SELECT … FOR UPDATE`)
+  mezclado con el parche. El formulario siempre envía todos los campos.
+- **Borrado:** en una transacción, bloquea la fila y comprueba `parent_child` (como padre o
+  hijo) y `partnerships` (como A o B) activos; si hay alguno, `409 HAS_RELATIONSHIPS`.
 
 ## API
 
 Todas requieren sesión (`withAuth`). Envelope y errores según `AGENTS.md > API Conventions`.
 
-| Método | Ruta | Auth | Body / Query | Respuesta |
-| --- | --- | --- | --- | --- |
-| `GET` | `/api/v1/persons` | sí | `?q=&page=&limit=&inTree=` | `200` lista paginada |
-| `POST` | `/api/v1/persons` | sí | `createPersonSchema` | `201` persona · `400` |
-| `GET` | `/api/v1/persons/:id` | sí | — | `200` · `404` |
-| `PATCH` | `/api/v1/persons/:id` | sí | `updatePersonSchema` | `200` · `400` · `404` |
-| `DELETE` | `/api/v1/persons/:id` | sí | — | `204` · `404` · `409 HAS_RELATIONSHIPS` (decisión 1) |
+| Método | Ruta | Body / Query | Respuesta |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/persons` | `?q=&page=&limit=&inTree=true\|false` | `200 { items, page, limit, total }` · `400` · `401` |
+| `POST` | `/api/v1/persons` | `createPersonSchema` | `201` persona · `400` · `401` · `500 DB_ERROR` |
+| `GET` | `/api/v1/persons/:id` | — | `200` persona · `401` · `404` |
+| `PATCH` | `/api/v1/persons/:id` | `updatePersonSchema` | `200` persona · `400` · `401` · `404` |
+| `DELETE` | `/api/v1/persons/:id` | — | `204` · `401` · `404` · `409 HAS_RELATIONSHIPS` |
 
-`owner_id` se toma de `session.user.id`; el body no puede fijarlo. Tampoco `id`, `created_at`,
-`updated_at` ni `deleted_at`.
+- La persona devuelta es `PersonDto` (todas las columnas salvo `ownerId` y `deletedAt`). Los
+  `items` del listado son las columnas de `PersonListRow` (id, nombre, estado del nombre,
+  fechas con precisión, `inTree`).
+- `owner_id` se toma de `session.user.id`. El body es estricto: `id`, `ownerId`, `createdAt`,
+  `updatedAt`, `deletedAt` o cualquier clave desconocida → `400`.
+- Los `issues` de `VALIDATION_ERROR` llevan `path` y `message`; en los errores de reglas y de
+  campos, `message` es una clave i18n (`persons.validation.*`). JSON mal formado → `400`.
 
 ## Data model
 
-Usa la tabla `persons` tal como está en [data-model.md](../architecture/data-model.md); no añade
-columnas. Cambio previsto:
+Usa la tabla `persons` de [data-model.md](../architecture/data-model.md); no añade columnas.
 
 - Índice `persons_family_given_name_idx` sobre `(family_name, given_name) WHERE deleted_at IS NULL`
-  para el orden del listado (`AGENTS.md`: indexar columnas de `ORDER BY`). La búsqueda
+  para el orden del listado (migración `drizzle/1796850642_special_talisman.sql`). La búsqueda
   `ilike '%q%'` no usa índice; con el volumen de una familia (cientos o pocos miles de filas) es
   aceptable. Si crece, se evalúa `pg_trgm`.
 - El borrado consulta `parent_child` y `partnerships` activos de la persona (decisión 1).
 
 ## i18n
 
-Claves previstas en `messages/es.json` bajo `persons.*`: títulos de página, etiquetas de cada
-campo, opciones de enums (`nameStatus`, `sex`, `isLiving`, `datePrecision`, `reviewStatus`),
-estados vacío/cargando/error, confirmación de borrado, mensajes de validación por regla y el
-texto «Nombre desconocido». Se listan aquí al implementar.
+Claves en `messages/es.json`:
+
+- `persons.list.*`: título, búsqueda, contador (plural ICU), vacío, vacío de búsqueda, CTA,
+  marca de externo, rango de años.
+- `persons.detail.*`, `persons.displayName.*`, `persons.values.*`.
+- `persons.fields.*`: una por campo.
+- `persons.enums.{nameStatus,sex,isLiving,inTree,datePrecision,reviewStatus}.*`.
+- `persons.form.*`: títulos, secciones, etiquetas de precisión/año, aviso de fallecimiento,
+  errores de guardado, botones.
+- `persons.validation.*`: `invalid`, `tooLong`, `knownNameRequired`, `dateRequired`,
+  `dateNotAllowed`, `invalidDate`, `invalidYear`, `deathBeforeBirth`.
+- `persons.delete.*`: botón, diálogo de confirmación, `hasRelationships`, error.
+- `common.loading`, `common.pagination.*`, `common.errors.*`, `home.personsLink`.
 
 ## Tests
 
-Archivos previstos en `__tests__/unit/`:
+En `__tests__/unit/` (helpers en `__tests__/helpers/`: Proxy de Drizzle `db-mock.ts`,
+`request.ts`, `person-fixtures.ts`, `sql.ts` para renderizar los filtros capturados):
 
-- `partial-date.test.ts`: conversión y formateo para cada precisión; año inválido; `approx`
-  con `~`; `unknown` sin fecha.
-- `display-name.test.ts`: `known` con uno o dos nombres, `unknown`, `doubtful`.
-- `person-validators.test.ts`: un caso válido y uno inválido por regla (nombre conocido sin
-  nombre, precisión sin fecha, fecha sin precisión, fallecimiento antes del nacimiento, campos
-  prohibidos en el body); PATCH que solo es válido al mezclarlo con el registro actual.
-- `persons-route.test.ts` y `persons-id-route.test.ts`: `401` sin sesión, `400` body inválido,
-  `404` inexistente o borrada, `409` borrado con vínculos, `201`/`200`/`204` felices; listado
-  excluye borradas. DB mockeada con el Proxy encadenable de `AGENTS.md`.
+- `partial-date.test.ts`, `display-name.test.ts`, `person-dto.test.ts`,
+  `list-persons-query.test.ts`, `person-form-values.test.ts`, `request-body.test.ts`.
+- `person-validators.test.ts`: válido e inválido por regla, campos prohibidos, PATCH sin
+  defaults, PATCH válido o inválido solo al mezclarlo con el registro actual.
+- `person-error-response.test.ts`: mapeo 404/400/409/500 (100% coverage del mapper).
+- `persons-route.test.ts` y `persons-id-route.test.ts`: `401`, `400`, `404` (inexistente o
+  borrada), `409 HAS_RELATIONSHIPS` (por `parent_child` y por `partnerships`), `201`/`200`/`204`,
+  `owner_id` de la sesión, filtro `deleted_at IS NULL`, bloqueo `FOR UPDATE`.
+
+No se testean (deliberado, `AGENTS.md > Testing Minimums`): componentes React, páginas que solo
+leen y renderizan, y `api-client.ts` (envoltorio de `fetch`).
 
 Criterios de aceptación:
 
-- [ ] Un miembro puede crear, encontrar por nombre, ver, editar y borrar una persona.
-- [ ] Ninguna persona borrada aparece en el listado ni en la ficha.
-- [ ] Una fecha `year` se guarda como `AAAA-01-01` y se muestra solo como año.
-- [ ] Ningún literal visible fuera de `messages/es.json`; solo tokens semánticos.
-- [ ] Formularios según `docs/design/ux.md` (etiquetas, errores junto al campo, botón
-  deshabilitado mientras envía, estados vacío/cargando/error).
+- [x] Un miembro puede crear, encontrar por nombre, ver, editar y borrar una persona (API
+  cubierta por tests; UI compilada en `pnpm run build`).
+- [x] Ninguna persona borrada aparece en el listado ni en la ficha (filtro verificado en tests).
+- [x] Una fecha `year` se guarda como `AAAA-01-01` y se muestra solo como año.
+- [x] Ningún literal visible fuera de `messages/es.json`; solo tokens semánticos (lint).
+- [ ] Formularios según `docs/design/ux.md`: implementado (etiquetas, errores junto al campo con
+  `aria-describedby`, botón deshabilitado mientras envía, estados vacío/cargando/error);
+  **pendiente la revisión manual en navegador** (`pnpm run dev`, claro y oscuro, móvil).
 
 ## Riesgos
 
@@ -159,10 +186,8 @@ Criterios de aceptación:
   editores; si molesta, se añade control por `updated_at` (precondición en el PATCH).
 - **Datos reales antes de auth real:** el stub de sesión deja entrar a cualquiera. No cargar
   datos de familiares reales hasta la feature de auth (ver roadmap).
-
-## TODOs
-
-- [ ] Confirmar las tres decisiones abiertas.
-- [ ] Escribir `docs/plans/persons.md` con fases.
-- [ ] Al implementar: completar i18n, marcar `Estado: shipped` y actualizar `data-model.md`
-  con el índice nuevo.
+- **Concurrencia del borrado y del PATCH:** el `FOR UPDATE` no lo ejercita el mock de Drizzle;
+  requiere test de integración contra Postgres (ver `data-model.md > Pendientes`).
+- **Borrado frente a alta de vínculos:** el bloqueo de la fila de la persona solo evita la
+  carrera si la feature de vínculos y parejas también bloquea (`FOR UPDATE`) las filas de las
+  personas que enlaza. Requisito para esas features.

@@ -1,0 +1,1 @@
+CREATE INDEX "persons_family_given_name_idx" ON "persons" USING btree ("family_name","given_name") WHERE deleted_at IS NULL;

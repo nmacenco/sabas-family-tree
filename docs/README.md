@@ -14,7 +14,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 
 ## Features
 
-- [persons](features/persons.md) — alta, listado, ficha básica, edición y borrado de personas (draft)
+- [persons](features/persons.md) — alta, listado, ficha básica, edición y borrado de personas (shipped)
 - Plantilla: [TEMPLATE.md](features/TEMPLATE.md)
 
 ## Decisions (ADRs)
@@ -41,6 +41,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 
 - [Roadmap](plans/roadmap.md) — milestones del proyecto
 - [Planning conventions](plans/README.md)
+- [persons](plans/persons.md) — plan de la feature de personas (completado)
 - [Tokens de color y reglas UX/UI](plans/design-system-tokens-color.md) — plan transversal, fuera del roadmap
 
 ## Changelog

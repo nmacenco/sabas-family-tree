@@ -23,21 +23,22 @@ Seguir `docs/blueprint/01-project-setup.md` con `pnpm`:
 - [x] Vitest con thresholds del security-edge; scripts de `package.json`.
 - [x] Done gates en verde (`lint`, `typecheck`, `test`, `build`); `db:migrate` aplicado contra Supabase (3 migraciones).
 
-## Milestone 2 — Definición del dominio
+## Milestone 2 — Definición del dominio ✅
 
 - [x] Responder las preguntas abiertas de `docs/architecture/overview.md` (resueltas por los ADR
   del 2026-12-08).
 - [x] Definir entidades (persona, vínculo, pareja) en `docs/architecture/data-model.md`.
-- [ ] Primera feature con su `docs/features/<feature>.md` antes del código:
-  [persons](../features/persons.md) (draft, con decisiones abiertas).
+- [x] Primera feature con su `docs/features/<feature>.md` antes del código:
+  [persons](../features/persons.md) (shipped el 2026-12-09).
 
 ## Milestone 3 — Núcleo del árbol (v1)
 
 Orden por dependencias. Cada feature nace con su `docs/features/<feature>.md` y su plan en
 `docs/plans/` antes del código.
 
-- [ ] **Personas:** alta, listado con búsqueda por nombre, ficha básica, edición y borrado
-  lógico. Doc: [persons](../features/persons.md).
+- [x] **Personas:** alta, listado con búsqueda por nombre, ficha básica, edición y borrado
+  lógico. Doc: [persons](../features/persons.md) · plan: [persons](persons.md). Pendiente la
+  revisión manual de la UI en navegador.
 - [ ] **Vínculos padre/madre-hijo** (`parent_child`): alta y baja con las validaciones del ADR
   [tree-integrity-validation](../decisions/2026-12-08-tree-integrity-validation.md) (sin
   ciclos, máximo dos padres `biological`, sin duplicados), en transacción con bloqueo de fila.

@@ -11,12 +11,18 @@ export default defineConfig({
     include: ["__tests__/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/lib/api-helpers.ts", "src/lib/db-error.ts", "src/lib/patch.ts"],
+      include: [
+        "src/lib/api-helpers.ts",
+        "src/lib/db-error.ts",
+        "src/lib/patch.ts",
+        "src/lib/persons/to-api-response.ts",
+      ],
       // Security-edge files must stay fully covered; a drop breaks the build.
       thresholds: {
         "src/lib/api-helpers.ts": fullCoverage,
         "src/lib/db-error.ts": fullCoverage,
         "src/lib/patch.ts": fullCoverage,
+        "src/lib/persons/to-api-response.ts": fullCoverage,
       },
     },
   },

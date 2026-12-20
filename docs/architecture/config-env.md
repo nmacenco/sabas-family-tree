@@ -33,6 +33,9 @@ Notas de la fase de bases:
 
 - `src/db/client.ts` lanza un error al importarse si falta `DATABASE_URL`. Los tests unitarios
   no importan el cliente de DB.
-- `scripts/db-migrate.ts` y `drizzle.config.ts` requieren `SUPABASE_DB_URL`.
+- `scripts/db-migrate.ts`, `scripts/seed.ts` (`pnpm run db:seed`) y `drizzle.config.ts`
+  requieren `SUPABASE_DB_URL`. El seed inserta el usuario fijo del stub de sesión
+  (`DEV_USER_ID`, necesario para la FK `owner_id`) y personas inventadas; es idempotente. Nunca
+  datos reales.
 - `.env.example` contiene también plantillas `NEXT_PUBLIC_SUPABASE_*` y `AUTH_SECRET`, que
   todavía ningún código usa. Se documentarán cuando existan consumidores.

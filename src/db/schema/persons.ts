@@ -4,11 +4,8 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { users } from "./users";
-import { DATE_PRECISION, datePrecisionCheck, inList } from "./shared";
-
-const NAME_STATUS = ["known", "unknown", "doubtful"] as const;
-const SEX = ["female", "male", "unknown"] as const;
-const REVIEW_STATUS = ["ok", "needs_review"] as const;
+import { DATE_PRECISION, NAME_STATUS, REVIEW_STATUS, SEX } from "./enums";
+import { datePrecisionCheck, inList } from "./shared";
 
 export const persons = pgTable(
   "persons",
@@ -52,6 +49,10 @@ export const persons = pgTable(
   },
   (t) => [
     index("persons_owner_id_idx").on(t.ownerId),
+    // Matches the list order (family_name, given_name) over active rows.
+    index("persons_family_given_name_idx")
+      .on(t.familyName, t.givenName)
+      .where(sql`deleted_at IS NULL`),
     check("persons_name_status_valid", inList("name_status", NAME_STATUS)),
     check("persons_sex_valid", sql`sex IS NULL OR ${inList("sex", SEX)}`),
     check("persons_review_status_valid", inList("review_status", REVIEW_STATUS)),

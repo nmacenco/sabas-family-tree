@@ -1,10 +1,23 @@
 {
   "common": {
-    "appName": "Árbol genealógico Sabas"
+    "appName": "Árbol genealógico Sabas",
+    "loading": "Cargando…",
+    "pagination": {
+      "label": "Paginación",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "status": "Página {page} de {totalPages}"
+    },
+    "errors": {
+      "generic": "Algo salió mal al cargar esta página. Inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "sessionRequired": "Necesitas iniciar sesión para ver el árbol."
+    }
   },
   "home": {
     "title": "Árbol genealógico",
-    "description": "Base del proyecto lista. Las funcionalidades llegan en las siguientes fases."
+    "description": "Registra y consulta las personas de la familia.",
+    "personsLink": "Ver personas"
   },
   "design": {
     "tokens": {
@@ -31,6 +44,121 @@
         "danger": "Peligro o error",
         "ring": "Anillo de foco"
       }
+    }
+  },
+  "persons": {
+    "list": {
+      "title": "Personas",
+      "newPerson": "Nueva persona",
+      "searchLabel": "Buscar por nombre",
+      "searchSubmit": "Buscar",
+      "count": "{total, plural, =0 {Ninguna persona} one {# persona} other {# personas}}",
+      "empty": "Todavía no hay personas en el árbol.",
+      "emptyAction": "Añade la primera persona",
+      "emptySearch": "No hay personas que coincidan con «{q}». Prueba con otro nombre.",
+      "externalBadge": "Externo al árbol",
+      "lifespan": "{birth} – {death}"
+    },
+    "detail": {
+      "back": "Volver al listado",
+      "edit": "Editar",
+      "notFound": "Esta persona no existe o fue borrada."
+    },
+    "displayName": {
+      "unknown": "Nombre desconocido",
+      "doubtfulMark": "(nombre dudoso)"
+    },
+    "values": {
+      "empty": "—",
+      "unknownDate": "Desconocida"
+    },
+    "fields": {
+      "givenName": "Nombre",
+      "familyName": "Apellidos",
+      "nameStatus": "Estado del nombre",
+      "sex": "Sexo",
+      "isLiving": "¿Vive?",
+      "inTree": "Pertenencia al árbol",
+      "birthDate": "Fecha de nacimiento",
+      "birthDateNote": "Nota sobre la fecha de nacimiento",
+      "birthPlace": "Lugar de nacimiento",
+      "deathDate": "Fecha de fallecimiento",
+      "deathDateNote": "Nota sobre la fecha de fallecimiento",
+      "deathPlace": "Lugar de fallecimiento",
+      "reviewStatus": "Estado de revisión",
+      "notes": "Notas"
+    },
+    "enums": {
+      "nameStatus": {
+        "known": "Conocido",
+        "unknown": "Desconocido",
+        "doubtful": "Dudoso"
+      },
+      "sex": {
+        "unset": "Sin indicar",
+        "female": "Mujer",
+        "male": "Hombre",
+        "unknown": "Desconocido"
+      },
+      "isLiving": {
+        "yes": "Sí",
+        "no": "No",
+        "unknown": "No se sabe"
+      },
+      "inTree": {
+        "true": "En el árbol",
+        "false": "Cónyuge externo"
+      },
+      "datePrecision": {
+        "exact": "Fecha exacta",
+        "year": "Solo el año",
+        "approx": "Año aproximado",
+        "unknown": "Desconocida"
+      },
+      "reviewStatus": {
+        "ok": "Revisado",
+        "needs_review": "Pendiente de revisión"
+      }
+    },
+    "form": {
+      "createTitle": "Nueva persona",
+      "editTitle": "Editar persona",
+      "sectionName": "Nombre",
+      "sectionStatus": "Datos generales",
+      "sectionBirth": "Nacimiento",
+      "sectionDeath": "Fallecimiento",
+      "sectionNotes": "Revisión y notas",
+      "precisionLabel": "{field}: precisión",
+      "yearLabel": "{field}: año",
+      "yearHint": "Escribe el año con cuatro cifras, por ejemplo 1920.",
+      "deathSuggestsNotLiving": "Has indicado datos de fallecimiento, pero la persona no está marcada como fallecida.",
+      "markNotLiving": "Marcar como fallecida",
+      "fixErrors": "Revisa los campos marcados.",
+      "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+      "notFound": "Esta persona ya no existe o fue borrada.",
+      "submit": "Guardar",
+      "submitting": "Guardando…",
+      "cancel": "Cancelar"
+    },
+    "validation": {
+      "invalid": "Valor no válido.",
+      "tooLong": "El texto es demasiado largo.",
+      "knownNameRequired": "Con el nombre conocido, escribe el nombre o los apellidos.",
+      "dateRequired": "Indica la fecha o elige «Desconocida».",
+      "dateNotAllowed": "Con la fecha desconocida no se guarda ninguna fecha.",
+      "invalidDate": "La fecha no es válida.",
+      "invalidYear": "Escribe un año válido de hasta cuatro cifras.",
+      "deathBeforeBirth": "El fallecimiento no puede ser anterior al nacimiento."
+    },
+    "delete": {
+      "button": "Borrar",
+      "confirmTitle": "¿Borrar esta persona?",
+      "confirmBody": "Dejará de aparecer en el listado y en el árbol.",
+      "confirm": "Sí, borrar",
+      "cancel": "Cancelar",
+      "deleting": "Borrando…",
+      "hasRelationships": "No se puede borrar: tiene padres, hijos o parejas registrados. Quita primero esos vínculos.",
+      "error": "No se pudo borrar. Inténtalo de nuevo."
     }
   }
 }

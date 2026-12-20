@@ -5,7 +5,8 @@ import { sql } from "drizzle-orm";
 import { check, date, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { persons } from "./persons";
 import { users } from "./users";
-import { DATE_PRECISION, datePrecisionCheck, inList } from "./shared";
+import { DATE_PRECISION } from "./enums";
+import { datePrecisionCheck, inList } from "./shared";
 
 export const partnerships = pgTable(
   "partnerships",
