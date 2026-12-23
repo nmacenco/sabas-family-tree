@@ -1,14 +1,14 @@
 // src/lib/parent-child/queries.ts
 // Data access for parent_child. Reads ignore soft-deleted links and persons.
 // persons/queries.ts imports this module; never import it back.
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { parentChild, persons } from "@/db/schema";
 import type { ParentChildKind } from "@/db/schema/enums";
 import type { PartialDate } from "@/lib/partial-date";
 import type { PersonListRow } from "@/lib/persons/dto";
-import { PersonNotFoundError } from "@/lib/persons/errors";
 import { personListColumns } from "@/lib/persons/list-columns";
+import { lockPersons } from "@/lib/persons/lock-persons";
 import { lockTreeWrites, type Transaction } from "@/lib/tree-lock";
 import type { ParentChildRow, RelativeRow } from "./dto";
 import {
@@ -80,32 +80,13 @@ export async function getBiologicalRelativeBirths(
   };
 }
 
-/** Locks both active persons, so neither can be deleted or edited while they are linked. */
-async function lockPersons(tx: Transaction, { childId, parentId }: CreateParentChildInput) {
-  const rows = await tx
-    .select({
-      id: persons.id,
-      birthDate: persons.birthDate,
-      birthDatePrecision: persons.birthDatePrecision,
-    })
-    .from(persons)
-    .where(and(inArray(persons.id, [childId, parentId]), isNull(persons.deletedAt)))
-    .orderBy(asc(persons.id))
-    .for("update");
-  const child = rows.find(({ id }) => id === childId);
-  const parent = rows.find(({ id }) => id === parentId);
-  if (!child) throw new PersonNotFoundError(childId);
-  if (!parent) throw new PersonNotFoundError(parentId);
-  return { child, parent };
-}
-
 export async function createParentChild(
   link: CreateParentChildInput,
   ownerId: string,
 ): Promise<ParentChildRow> {
   return db.transaction(async (tx) => {
     await lockTreeWrites(tx);
-    const { child, parent } = await lockPersons(tx, link);
+    const [child, parent] = await lockPersons(tx, [link.childId, link.parentId]);
 
     // The whole tree in one read: detecting a cycle needs every ancestor of the parent.
     const links = await tx
@@ -120,8 +101,8 @@ export async function createParentChild(
     const brokenRule = checkLinkRules({
       link,
       links,
-      parentBirth: toBirth(parent),
-      childBirth: toBirth(child),
+      parentBirth: parent.birth,
+      childBirth: child.birth,
     });
     if (brokenRule) throw new ParentChildRuleError(brokenRule);
 

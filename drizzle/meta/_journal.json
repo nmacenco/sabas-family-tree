@@ -29,6 +29,13 @@
       "when": 1796850642354,
       "tag": "1796850642_special_talisman",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798067979445,
+      "tag": "1798067979_bizarre_energizer",
+      "breakpoints": true
     }
   ]
 }

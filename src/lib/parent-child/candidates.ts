@@ -1,11 +1,5 @@
-import { parsePagination } from "@/lib/api-helpers";
+// src/lib/parent-child/candidates.ts
 import { newRelativePath, type RelativeRole } from "./role";
-
-export function candidatePagination(search: URLSearchParams) {
-  const url = new URL("http://localhost");
-  url.searchParams.set("page", search.get("page") ?? "1");
-  return parsePagination(url);
-}
 
 export function candidateHref(
   personId: string,

@@ -5,6 +5,8 @@ import { db } from "@/db/client";
 import { parentChild, partnerships, persons } from "@/db/schema";
 import { getBiologicalRelativeBirths } from "@/lib/parent-child/queries";
 import { hasBirthOrderConflict } from "@/lib/parent-child/rules";
+import { getPartnershipPeriods } from "@/lib/partnerships/queries";
+import { findLifeConflict } from "@/lib/partnerships/rules";
 import { lockTreeWrites, type Transaction } from "@/lib/tree-lock";
 import { PersonHasRelationshipsError, PersonNotFoundError, PersonValidationError } from "./errors";
 import type { PersonListRow, PersonRow } from "./dto";
@@ -86,12 +88,35 @@ async function assertBirthOrder(
   }
 }
 
+type LifeDates = Pick<
+  PersonRow,
+  "id" | "birthDate" | "birthDatePrecision" | "deathDate" | "deathDatePrecision"
+>;
+
+/** New life dates must keep every active union of the person within its life. */
+async function assertPartnershipsWithinLife(tx: Transaction, person: LifeDates): Promise<void> {
+  const life = {
+    birth: { date: person.birthDate, precision: person.birthDatePrecision },
+    death: { date: person.deathDate, precision: person.deathDatePrecision },
+  };
+  const periods = await getPartnershipPeriods(tx, person.id);
+  const conflict = periods.map((period) => findLifeConflict(period, life)).find(Boolean);
+  if (!conflict) return;
+  throw new PersonValidationError([
+    conflict.kind === "beforeBirth"
+      ? { path: ["birthDate"], message: VALIDATION.partnershipBeforeBirth }
+      : { path: ["deathDate"], message: VALIDATION.partnershipAfterDeath },
+  ]);
+}
+
 /** Locks the active row, validates the merged record and applies the patch. */
 export async function updatePerson(id: string, patch: UpdatePersonInput): Promise<PersonRow> {
   const touchesBirth = "birthDate" in patch || "birthDatePrecision" in patch;
+  const touchesDeath = "deathDate" in patch || "deathDatePrecision" in patch;
+  const touchesLifeDates = touchesBirth || touchesDeath;
   return db.transaction(async (tx) => {
-    // Before the row lock, in the same order as createParentChild, to avoid deadlocks.
-    if (touchesBirth) await lockTreeWrites(tx);
+    // Before the row lock, in the same order as the link and partnership writes, to avoid deadlocks.
+    if (touchesLifeDates) await lockTreeWrites(tx);
     const [current] = await tx
       .select()
       .from(persons)
@@ -103,6 +128,7 @@ export async function updatePerson(id: string, patch: UpdatePersonInput): Promis
     const issues = checkPersonRules(merged);
     if (issues.length > 0) throw new PersonValidationError(issues);
     if (touchesBirth) await assertBirthOrder(tx, merged);
+    if (touchesLifeDates) await assertPartnershipsWithinLife(tx, merged);
     if (Object.keys(patch).length === 0) return current;
 
     const [updated] = await tx.update(persons).set(patch).where(eq(persons.id, id)).returning();

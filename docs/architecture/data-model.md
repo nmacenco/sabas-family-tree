@@ -98,10 +98,14 @@ Máximo de dos padres `biological` y ausencia de ciclos se validan en la aplicac
 orden de nacimiento de los padres `biological`
 ([ADR](../decisions/2026-12-20-tree-write-lock-and-birth-order.md)).
 
-### `partnerships` (implementada; migración aplicada el 2026-12-09)
+### `partnerships` (implementada; migraciones aplicadas el 2026-12-09 y el 2026-12-24)
 
-Archivo: `src/db/schema/partnerships.ts`. Migración `drizzle/*_busy_pepper_potts.sql`. Decisiones: [kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
-[partial-dates](../decisions/2026-12-08-partial-dates.md).
+Archivo: `src/db/schema/partnerships.ts`. Migraciones `drizzle/*_busy_pepper_potts.sql` y
+`drizzle/1798067979_bizarre_energizer.sql` (`has_ended`, orden canónico, fin solo si terminó y par
+activo único). Feature: [partnerships](../features/partnerships.md). Decisiones:
+[kinship-and-partnership-model](../decisions/2026-12-08-kinship-and-partnership-model.md),
+[partial-dates](../decisions/2026-12-08-partial-dates.md),
+[partnership-pair-and-end](../decisions/2026-12-24-partnership-pair-and-end.md).
 
 | Columna | Tipo | Restricciones |
 |---|---|---|
@@ -111,6 +115,7 @@ Archivo: `src/db/schema/partnerships.ts`. Migración `drizzle/*_busy_pepper_pott
 | `start_date` | `date` | Nullable. Mismas reglas de precisión que `persons.birth_date`. |
 | `start_date_precision` | `text` enum `exact`, `year`, `approx`, `unknown` | `NOT NULL`, default `unknown`. Mismo `CHECK` que `birth_date_precision`. |
 | `start_date_note` | `text` | Nullable. |
+| `has_ended` | `boolean` | `NOT NULL`, default `false`. `false` = «no consta que terminara», no «siguen juntos». |
 | `end_date` | `date` | Nullable. Mismas reglas de precisión que `start_date`. |
 | `end_date_precision` | `text` enum `exact`, `year`, `approx`, `unknown` | `NOT NULL`, default `unknown`. Mismo `CHECK`. |
 | `end_date_note` | `text` | Nullable. |
@@ -121,7 +126,16 @@ Archivo: `src/db/schema/partnerships.ts`. Migración `drizzle/*_busy_pepper_pott
 
 Restricciones:
 - `CHECK (person_a_id <> person_b_id)`.
-- Par de cónyuges único entre filas activas: se valida en la aplicación (el orden de `person_a_id`/`person_b_id` debe normalizarse para que la unicidad sea efectiva; pendiente de decidir si se impone con índice).
+- `partnerships_canonical_order`: `CHECK (person_a_id COLLATE "C" < person_b_id COLLATE "C")`. Se
+  guarda primero el id menor; `COLLATE "C"` compara por código, igual que JavaScript.
+- `partnerships_end_requires_ended`: `CHECK (has_ended OR (end_date IS NULL AND end_date_note IS NULL))`.
+  Con el `CHECK` de precisión, sin final la precisión de fin queda en `unknown`.
+- `partnerships_active_pair_unique`: índice único parcial `(person_a_id, person_b_id) WHERE deleted_at IS NULL`.
+  Una sola unión activa por pareja; su prefijo cubre también las búsquedas por `person_a_id`.
+
+Las fechas de la unión no pueden quedar fuera de la vida de los miembros; se valida en la aplicación,
+con el bloqueo único del árbol y las filas de ambas personas bloqueadas, al crear la unión y al
+cambiar las fechas vitales de una persona.
 
 Una persona con dos cónyuges tiene dos filas. Un cónyuge externo al árbol es una fila de
 `persons` con `in_tree = false`; no hay campo de nombre de cónyuge en esta tabla.
@@ -145,7 +159,6 @@ van en una transacción con la fila de la persona bloqueada (`FOR UPDATE`).
 
 ## Pendientes
 
-- **Normalización de pareja:** decidir el orden canónico de `person_a_id`/`person_b_id` para
-  impedir parejas duplicadas entre filas activas.
-- **Test de concurrencia:** los bloqueos (`SELECT … FOR UPDATE` y `lockTreeWrites`) no los ejercita el mock de Drizzle;
-  requiere test de integración contra Postgres o aceptar el riesgo residual.
+- **Test de concurrencia:** los bloqueos (`SELECT … FOR UPDATE` y `lockTreeWrites`), los `CHECK` y los
+  índices únicos no los ejercita el mock de Drizzle; requiere test de integración contra Postgres o
+  aceptar el riesgo residual.

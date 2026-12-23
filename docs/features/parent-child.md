@@ -1,6 +1,6 @@
 # Feature: parent-child
 
-> Estado: shipped · Última actualización: 2026-12-20 · Plan: [parent-child](../plans/parent-child.md)
+> Estado: shipped · Última actualización: 2026-12-24 · Plan: [parent-child](../plans/parent-child.md)
 
 ## Scope / Purpose
 
@@ -32,6 +32,9 @@ Baja:      RemoveLinkButton ("use client") → api-client.ts → DELETE /api/v1/
 | `src/lib/parent-child/{validators,validation-keys,errors,dto,role,enums}.ts` | Contrato Zod, claves i18n, errores, serialización, rol del familiar, enum para la UI. |
 | `src/lib/parent-child/to-api-response.ts` | Errores de dominio → taxonomía (100% coverage). |
 | `src/lib/parent-child/api-client.ts` | Llamadas `fetch` del navegador. |
+| `src/lib/parent-child/candidates.ts` | `candidateHref`: enlaces de las páginas de candidatos, con el rol. |
+| `src/lib/persons/lock-persons.ts` | Bloqueo `FOR UPDATE` de las dos personas, compartido con parejas. |
+| `src/lib/persons/candidates.ts` | Búsqueda paginada de candidatos, compartida con parejas. |
 | `src/lib/tree-lock.ts` | Bloqueo único de las escrituras del árbol. |
 | `src/components/parent-child/*` | Ver [components.md](../design/components.md). |
 
@@ -86,8 +89,9 @@ ciclos lee todos los pares activos en una consulta: aceptable con cientos o poco
 
 `parent-child-rules`, `parent-child-validators`, `parent-child-error-response`,
 `parent-child-route` y `parent-child-id-route` en `__tests__/unit/`; el orden de nacimiento al editar, en
-`persons-id-route.test.ts`. Las pruebas `parent-child-candidates` y `parent-child-api-client` cubren
-la paginación y las respuestas del cliente con la red simulada.
+`persons-id-route.test.ts`. `parent-child-candidates` cubre los enlaces de los candidatos,
+`person-candidates` la paginación y `parent-child-api-client` las respuestas del cliente con la red
+simulada.
 
 Criterios de aceptación:
 

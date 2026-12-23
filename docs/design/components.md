@@ -179,6 +179,17 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Cuándo reutilizar:** solo la ficha de persona.
 - **Estados:** borrando (deshabilitado), error genérico o «tiene vínculos» (`409`).
 
+### `PersonPicker`
+
+- **Ruta:** `src/components/persons/person-picker.tsx` (dentro de un formulario cliente)
+- **Propósito:** elegir una persona de una lista de candidatos.
+- **Anatomía:** `<fieldset>` con leyenda y un radio por candidato (nombre y años). El error se asocia
+  al grupo con `aria-describedby` y `role="alert"`.
+- **Props:** `name`, `legend`, `candidates: PersonListItem[]`, `selectedId`, `onSelect`, `error?`.
+- **Cuándo reutilizar:** altas que vinculan dos personas (vínculos y parejas). La selección la guarda
+  el formulario.
+- **Estados:** error de selección.
+
 ### `SessionRequired`
 
 - **Ruta:** `src/components/persons/session-required.tsx`
@@ -204,8 +215,8 @@ Copia esta plantilla para cada componente nuevo del inventario:
 
 - **Ruta:** `src/components/parent-child/link-relative-form.tsx` (`"use client"`)
 - **Propósito:** vincular una persona existente como padre/madre o hijo/a.
-- **Anatomía:** `<fieldset>` con un radio por candidato, selector de tipo, cancelar y guardar.
-  El error por falta de selección se asocia al grupo con `aria-describedby` y desaparece al elegir.
+- **Anatomía:** `PersonPicker`, selector de tipo, cancelar y guardar. El error por falta de
+  selección desaparece al elegir.
   La página usa `Pagination` para recorrer los candidatos.
 - **Props:** `personId`, `role`, `candidates: PersonListItem[]`.
 - **Cuándo reutilizar:** solo el alta de vínculos. Sin candidatos, el aviso lo pinta la página.
@@ -220,3 +231,39 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Props:** `linkId`, `personName` (texto ya resuelto, también si se desconoce).
 - **Cuándo reutilizar:** filas de `RelativesSection`.
 - **Estados:** quitando (deshabilitado), error genérico.
+
+### Composiciones de parejas (`src/components/partnerships/`)
+
+### `PartnershipsSection`
+
+- **Ruta:** `src/components/partnerships/partnerships-section.tsx`
+- **Propósito:** parejas de una persona en su ficha.
+- **Componentes internos:** `UnionDates` organiza las fechas y `UnionDate` muestra cada fecha con su nota.
+- **Anatomía:** título, enlace «Añadir pareja» y `<ul>` de filas: enlace a la pareja (nombre y
+  años) y un `<dl>` con el inicio y, solo si la unión terminó, el fin, cada uno con su nota. Así una
+  unión terminada en fecha desconocida («Fin: Desconocida») se distingue de una sin final.
+- **Props:** `personId`, `items: PartnerItem[]`.
+- **Cuándo reutilizar:** ficha de persona.
+- **Estados:** vacío (texto).
+
+### `PartnershipFields`
+
+- **Ruta:** `src/components/partnerships/partnership-fields.tsx` (dentro de un formulario cliente)
+- **Propósito:** datos de una unión.
+- **Anatomía:** `<fieldset>` con el inicio (`PartialDateField` y nota), «¿Terminó la unión?»
+  (`SelectField` con pista: «No consta» vale también si enviudó) y, solo con «Sí», el fin y su nota.
+- **Props:** `values: PartnershipFormValues`, `errorText(field)`, `onChange(patch)`.
+- **Cuándo reutilizar:** alta y (fase 2) edición de uniones.
+- **Estados:** errores por campo junto al campo.
+
+### `LinkPartnerForm`
+
+- **Ruta:** `src/components/partnerships/link-partner-form.tsx` (`"use client"`)
+- **Propósito:** añadir una unión con una persona existente.
+- **Anatomía:** resumen de errores arriba, `PersonPicker`, `PartnershipFields`, cancelar y guardar.
+  Valida con el esquema de la API antes de enviar; al guardar vuelve a la ficha y refresca.
+- **Props:** `personId`, `candidates: PersonListItem[]`.
+- **Cuándo reutilizar:** solo el alta de parejas. Sin candidatos, el aviso lo pinta la página, que
+  además muestra siempre el enlace a «Nueva persona externa al árbol».
+- **Estados:** sin selección, enviando («Guardando…», deshabilitado), errores por campo (fechas y
+  reglas de vida), duplicado, persona inexistente o error general.

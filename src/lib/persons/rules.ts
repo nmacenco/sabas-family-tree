@@ -29,7 +29,8 @@ function checkKnownName(input: PersonRulesInput): RuleIssue[] {
   return [{ path: ["givenName"], message: VALIDATION.knownNameRequired }];
 }
 
-function partialDateIssue({ date, precision }: PartialDate): string | null {
+/** Issue of a partial date against its precision (i18n key), or null when it is valid. */
+export function partialDateIssue({ date, precision }: PartialDate): string | null {
   if (precision === "unknown") return date === null ? null : VALIDATION.dateNotAllowed;
   if (date === null) return VALIDATION.dateRequired;
   if (precision === "exact") return isValidIsoDate(date) ? null : VALIDATION.invalidDate;

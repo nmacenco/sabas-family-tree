@@ -1,6 +1,7 @@
 // src/lib/persons/form-values.ts
 // Pure mapping between a person, the form state and the API payload.
 import type { NameStatus, ReviewStatus, Sex } from "@/db/schema/enums";
+import { firstErrorPerField, type FieldErrorMap } from "@/lib/field-errors";
 import {
   fromPartialDateFormValue,
   toPartialDateFormValue,
@@ -29,8 +30,7 @@ export type PersonFormValues = {
   notes: string;
 };
 
-/** Field name (as in the API payload) → i18n key of its first error. */
-export type FieldErrors = Partial<Record<string, ValidationKey>>;
+export type FieldErrors = FieldErrorMap<ValidationKey>;
 
 const EMPTY_EVENT: LifeEventFormValues = {
   date: { precision: "unknown", value: "" },
@@ -125,11 +125,5 @@ export function suggestsNotLiving(values: PersonFormValues): boolean {
 export function issuesToFieldErrors(
   issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>,
 ): FieldErrors {
-  const errors: FieldErrors = {};
-  for (const issue of issues) {
-    const field = issue.path[0];
-    const key = typeof field === "string" ? field : "form";
-    errors[key] ??= toValidationKey(issue.message);
-  }
-  return errors;
+  return firstErrorPerField(issues, toValidationKey);
 }

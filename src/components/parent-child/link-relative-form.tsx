@@ -4,9 +4,8 @@
 // the whole tree.
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
-import { PersonLifespan } from "@/components/persons/person-lifespan";
-import { PersonName } from "@/components/persons/person-name";
+import { useState, type FormEvent } from "react";
+import { PersonPicker } from "@/components/persons/person-picker";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
@@ -35,7 +34,6 @@ export function LinkRelativeForm({ personId, role, candidates }: LinkRelativeFor
   const [relativeId, setRelativeId] = useState<string | null>(null);
   const [kind, setKind] = useState<ParentChildKind>("biological");
   const [state, setState] = useState<SubmitState>({ status: "idle" });
-  const selectionErrorId = useId();
   const personHref = `/persons/${personId}`;
 
   function failureMessage(code: string): string {
@@ -74,43 +72,17 @@ export function LinkRelativeForm({ personId, role, candidates }: LinkRelativeFor
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-      <fieldset
-        aria-describedby={missingSelection ? selectionErrorId : undefined}
-        className="flex flex-col gap-2"
-      >
-        <legend className="mb-2 text-sm font-medium text-foreground">{t("form.candidates")}</legend>
-        {missingSelection ? (
-          <p id={selectionErrorId} role="alert" className="text-sm text-danger">
-            {t("form.selectPerson")}
-          </p>
-        ) : null}
-        <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
-          {candidates.map((person) => (
-            <label
-              key={person.id}
-              className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-muted"
-            >
-              <input
-                type="radio"
-                name="relative"
-                value={person.id}
-                checked={relativeId === person.id}
-                onChange={() => {
-                  setRelativeId(person.id);
-                  if (missingSelection) setState({ status: "idle" });
-                }}
-                className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              />
-              <span className="flex flex-1 flex-wrap items-baseline justify-between gap-2">
-                <span className="text-foreground">
-                  <PersonName name={person.name} isDoubtful={person.isDoubtful} />
-                </span>
-                <PersonLifespan birthYear={person.birthYear} deathYear={person.deathYear} />
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <PersonPicker
+        name="relative"
+        legend={t("form.candidates")}
+        candidates={candidates}
+        selectedId={relativeId}
+        onSelect={(id) => {
+          setRelativeId(id);
+          if (missingSelection) setState({ status: "idle" });
+        }}
+        error={missingSelection ? t("form.selectPerson") : undefined}
+      />
       <SelectField
         id="link-kind"
         label={t("form.kind")}

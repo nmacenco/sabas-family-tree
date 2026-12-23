@@ -149,7 +149,9 @@
       "invalidDate": "La fecha no es válida.",
       "invalidYear": "Escribe un año válido de hasta cuatro cifras.",
       "deathBeforeBirth": "El fallecimiento no puede ser anterior al nacimiento.",
-      "birthOrderConflict": "Con esta fecha, un padre o madre biológico no habría nacido antes que su hijo. Revisa las fechas o el vínculo."
+      "birthOrderConflict": "Con esta fecha, un padre o madre biológico no habría nacido antes que su hijo. Revisa las fechas o el vínculo.",
+      "partnershipBeforeBirth": "Con esta fecha, la persona habría nacido después de empezar o terminar una de sus uniones. Revisa las fechas.",
+      "partnershipAfterDeath": "Con esta fecha, la persona habría fallecido antes de empezar o terminar una de sus uniones. Revisa las fechas."
     },
     "delete": {
       "button": "Borrar",
@@ -214,6 +216,51 @@
       "cancel": "Cancelar",
       "removing": "Quitando…",
       "error": "No se pudo quitar el vínculo. Inténtalo de nuevo."
+    }
+  },
+  "partnerships": {
+    "title": "Parejas",
+    "empty": "No hay parejas registradas.",
+    "add": "Añadir pareja",
+    "newTitle": "Añadir pareja",
+    "partnerOf": "Ficha de:",
+    "start": "Inicio",
+    "end": "Fin",
+    "hasEnded": {
+      "label": "¿Terminó la unión?",
+      "no": "No consta que terminara",
+      "yes": "Sí, terminó"
+    },
+    "form": {
+      "candidates": "Elige a la pareja",
+      "selectPerson": "Elige una persona de la lista.",
+      "noCandidates": "No hay personas disponibles para añadir como pareja.",
+      "noMatches": "No hay personas disponibles que coincidan con «{q}».",
+      "notRegistered": "¿La pareja no está registrada todavía? Créala como externa al árbol y añade la unión desde su ficha.",
+      "newExternalPerson": "Nueva persona externa al árbol",
+      "sectionUnion": "Datos de la unión",
+      "startDate": "Inicio de la unión",
+      "startNote": "Nota sobre el inicio",
+      "endDate": "Fin de la unión",
+      "endNote": "Nota sobre el fin",
+      "endHint": "«No consta» también vale si la unión terminó con el fallecimiento de uno de los dos.",
+      "fixErrors": "Revisa los campos marcados.",
+      "submit": "Guardar pareja",
+      "submitting": "Guardando…",
+      "cancel": "Cancelar"
+    },
+    "validation": {
+      "invalid": "Los datos de la unión no son válidos.",
+      "samePerson": "Una persona no puede ser su propia pareja.",
+      "endNotAllowed": "Solo se guarda el fin si la unión terminó.",
+      "endBeforeStart": "El fin no puede ser anterior al inicio.",
+      "beforeBirth": "La fecha es anterior al nacimiento de uno de los dos.",
+      "afterDeath": "La fecha es posterior al fallecimiento de uno de los dos."
+    },
+    "errors": {
+      "duplicate": "Estas dos personas ya tienen una unión registrada.",
+      "notFound": "Alguna de las dos personas ya no existe o fue borrada.",
+      "generic": "No se pudo guardar la pareja. Inténtalo de nuevo."
     }
   }
 }

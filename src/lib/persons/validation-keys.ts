@@ -11,6 +11,8 @@ export const VALIDATION = {
   invalidYear: "persons.validation.invalidYear",
   deathBeforeBirth: "persons.validation.deathBeforeBirth",
   birthOrderConflict: "persons.validation.birthOrderConflict",
+  partnershipBeforeBirth: "persons.validation.partnershipBeforeBirth",
+  partnershipAfterDeath: "persons.validation.partnershipAfterDeath",
 } as const;
 
 export type ValidationKey = (typeof VALIDATION)[keyof typeof VALIDATION];

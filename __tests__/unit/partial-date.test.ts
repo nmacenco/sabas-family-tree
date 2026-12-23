@@ -23,6 +23,11 @@ describe("isValidIsoDate", () => {
 });
 
 describe("isYearOnlyDate", () => {
+  it("rejects year zero and accepts year one", () => {
+    expect(isYearOnlyDate("0000-01-01")).toBe(false);
+    expect(isYearOnlyDate("0001-01-01")).toBe(true);
+  });
+
   it("accepts YYYY-01-01 only", () => {
     expect(isYearOnlyDate("1920-01-01")).toBe(true);
     expect(isYearOnlyDate("1920-03-01")).toBe(false);

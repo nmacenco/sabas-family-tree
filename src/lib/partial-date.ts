@@ -28,7 +28,7 @@ export function isValidIsoDate(value: string): boolean {
 
 /** True when `value` is how a `year`/`approx` date is stored: YYYY-01-01. */
 export function isYearOnlyDate(value: string): boolean {
-  return YEAR_ONLY_DATE.test(value);
+  return value !== "0000-01-01" && YEAR_ONLY_DATE.test(value);
 }
 
 /** Year of a stored YYYY-MM-DD date, or null. */

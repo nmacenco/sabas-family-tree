@@ -9,49 +9,35 @@ import { Alert } from "@/components/ui/alert";
 import { LinkButton } from "@/components/ui/link-button";
 import { Pagination } from "@/components/ui/pagination";
 import { getSession } from "@/lib/auth";
-import { candidateHref, candidatePagination } from "@/lib/parent-child/candidates";
+import { candidateHref } from "@/lib/parent-child/candidates";
 import { getRelatives } from "@/lib/parent-child/queries";
 import { newRelativePath, relativeRoleSchema, type RelativeRole } from "@/lib/parent-child/role";
+import { findCandidates } from "@/lib/persons/candidates";
 import { getDisplayName } from "@/lib/persons/display-name";
 import { toPersonListItem } from "@/lib/persons/dto";
-import { parseListPersonsQuery, toUrlSearchParams } from "@/lib/persons/list-query";
-import { getPerson, listPersons } from "@/lib/persons/queries";
+import { toUrlSearchParams } from "@/lib/persons/list-query";
+import { getPerson } from "@/lib/persons/queries";
 
 type NewRelativePageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-/** An invalid search falls back to no filter, as in the person list. */
-function searchText(params: URLSearchParams): string | undefined {
-  const parsed = parseListPersonsQuery(params);
-  return parsed.success ? parsed.data.q : undefined;
-}
-
-/** Tree members and external spouses, minus the person and those already linked in that role. */
-async function findCandidates(personId: string, role: RelativeRole, search: URLSearchParams) {
-  const q = searchText(search);
-  const { page, limit, offset } = candidatePagination(search);
+/** Excludes the person and those already linked in that role. */
+async function findRelativeCandidates(
+  personId: string,
+  role: RelativeRole,
+  search: URLSearchParams,
+) {
   const { parents, children } = await getRelatives(personId);
   const linked = role === "parent" ? parents : children;
-  const { items, total } = await listPersons({
-    q,
+  const result = await findCandidates({
+    search,
     excludeIds: [personId, ...linked.map((relative) => relative.person.id)],
-    limit,
-    offset,
+    href: (q, page) => candidateHref(personId, role, q, page),
   });
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  const href = (target: number) => candidateHref(personId, role, q, target);
-  if (page > totalPages) redirect(href(totalPages));
-  return {
-    items,
-    q,
-    page,
-    totalPages,
-    currentHref: href(page),
-    previousHref: page > 1 ? href(page - 1) : null,
-    nextHref: page < totalPages ? href(page + 1) : null,
-  };
+  if (result.status === "outOfRange") redirect(result.lastPageHref);
+  return result;
 }
 
 export default async function NewRelativePage({ params, searchParams }: NewRelativePageProps) {
@@ -63,11 +49,8 @@ export default async function NewRelativePage({ params, searchParams }: NewRelat
   const person = role.success ? await getPerson(id) : null;
   if (!role.success || !person) notFound();
 
-  const { items, q, page, totalPages, currentHref, previousHref, nextHref } = await findCandidates(
-    id,
-    role.data,
-    search,
-  );
+  const { items, q, page, totalPages, currentHref, previousHref, nextHref } =
+    await findRelativeCandidates(id, role.data, search);
   const tPagination = await getTranslations("common.pagination");
   const t = await getTranslations("parentChild");
 
