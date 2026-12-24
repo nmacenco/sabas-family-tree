@@ -279,5 +279,15 @@
       "removing": "Quitando…",
       "error": "No se pudo quitar la unión. Inténtalo de nuevo."
     }
+  },
+  "siblings": {
+    "title": "Hermanos",
+    "empty": "No hay hermanos registrados.",
+    "noParents": "Añade a sus padres para ver sus hermanos.",
+    "kind": {
+      "full": "Hermano o hermana",
+      "half": "Medio hermano o medio hermana"
+    },
+    "via": "por parte de {names}"
   }
 }

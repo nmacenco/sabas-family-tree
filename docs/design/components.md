@@ -232,6 +232,17 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Cuándo reutilizar:** filas de `RelativesSection`.
 - **Estados:** quitando (deshabilitado), error genérico.
 
+### `SiblingsSection`
+
+- **Ruta:** `src/components/parent-child/siblings-section.tsx`
+- **Propósito:** hermanos de una persona en su ficha, de solo lectura (derivados de los padres).
+- **Anatomía:** título y `<ul>` de filas con un enlace (nombre, tipo de hermano y años). En los
+  medios hermanos se añade «por parte de» con los padres compartidos. No tiene acciones.
+- **Props:** `items: SiblingItem[]`, `parents: RelativeItem[]` (para nombrar a los padres
+  compartidos).
+- **Cuándo reutilizar:** ficha de persona.
+- **Estados:** vacío sin padres («Añade a sus padres…») y vacío con padres.
+
 ### Composiciones de parejas (`src/components/partnerships/`)
 
 ### `PartnershipsSection`

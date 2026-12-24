@@ -10,7 +10,7 @@ externo al árbol (`in_tree = false`). Las fechas y notas de una unión se puede
 se puede quitar.
 
 No-goals: varias uniones de la misma pareja, tipo de unión (matrimonio, pareja de hecho), lugar de
-la unión, cambiar los miembros de una unión, crear la persona dentro del alta, hermanos derivados,
+la unión, cambiar los miembros de una unión, crear la persona dentro del alta, hermanos derivados ([siblings](siblings.md)),
 ficha completa con familia, auth real y árbol visual.
 
 ## Architecture / Flow

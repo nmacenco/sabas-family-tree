@@ -1,7 +1,8 @@
 // src/lib/parent-child/queries.ts
 // Data access for parent_child. Reads ignore soft-deleted links and persons.
 // persons/queries.ts imports this module; never import it back.
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db/client";
 import { parentChild, persons } from "@/db/schema";
 import type { ParentChildKind } from "@/db/schema/enums";
@@ -10,7 +11,7 @@ import type { PersonListRow } from "@/lib/persons/dto";
 import { personListColumns } from "@/lib/persons/list-columns";
 import { lockPersons } from "@/lib/persons/lock-persons";
 import { lockTreeWrites, type Transaction } from "@/lib/tree-lock";
-import type { ParentChildRow, RelativeRow } from "./dto";
+import type { ParentChildRow, RelativeRow, SiblingRow } from "./dto";
 import {
   ParentChildDuplicateError,
   ParentChildNotFoundError,
@@ -18,6 +19,7 @@ import {
 } from "./errors";
 import type { RelativeRole } from "./role";
 import { checkLinkRules, isDuplicateLink } from "./rules";
+import { buildSiblings } from "./siblings";
 import type { CreateParentChildInput } from "./validators";
 
 type Relatives<T> = { parents: T[]; children: T[] };
@@ -59,6 +61,46 @@ export async function getRelatives(personId: string): Promise<Relatives<Relative
     selectRelatives(db, { personId, role: "child" }),
   ]);
   return { parents, children };
+}
+
+/** Reuse the profile's parents so every shared ID has a matching display name. */
+export async function getSiblings(
+  personId: string,
+  ownParentIds: readonly string[],
+): Promise<SiblingRow[]> {
+  if (ownParentIds.length === 0) return [];
+
+  const parent = alias(persons, "parent");
+  const candidateIds = db
+    .select({ id: parentChild.childId })
+    .from(parentChild)
+    .where(
+      and(
+        inArray(parentChild.parentId, ownParentIds),
+        ne(parentChild.childId, personId),
+        isNull(parentChild.deletedAt),
+      ),
+    );
+  const rows = await db
+    .select({ parentId: parentChild.parentId, person: personListColumns })
+    .from(parentChild)
+    .innerJoin(persons, eq(persons.id, parentChild.childId))
+    .innerJoin(parent, eq(parent.id, parentChild.parentId))
+    .where(
+      and(
+        inArray(parentChild.childId, candidateIds),
+        isNull(parentChild.deletedAt),
+        isNull(persons.deletedAt),
+        isNull(parent.deletedAt),
+      ),
+    )
+    .orderBy(
+      asc(persons.birthDate),
+      asc(persons.familyName),
+      asc(persons.givenName),
+      asc(persons.id),
+    );
+  return buildSiblings(ownParentIds, rows);
 }
 
 function toBirth(person: Pick<PersonListRow, "birthDate" | "birthDatePrecision">): PartialDate {

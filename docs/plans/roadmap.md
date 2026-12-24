@@ -48,9 +48,10 @@ Orden por dependencias. Cada feature nace con su `docs/features/<feature>.md` y 
   externos (`in_tree = false`); alta, edición y baja. Doc:
   [partnerships](../features/partnerships.md) · plan: [partnerships](partnerships.md)
   (shipped el 2026-12-24). Pendiente la revisión manual de la UI en navegador.
-- [ ] **Ficha de persona con familia:** padres, hermanos (derivados), parejas e hijos, con
-  navegación entre fichas. Padres, hijos y parejas ya se ven en la ficha (features anteriores);
-  falta derivar los hermanos y unificar la sección de familia.
+- [x] **Ficha de persona con familia:** padres, hermanos (derivados), parejas e hijos, con
+  navegación entre fichas. Doc: [siblings](../features/siblings.md) · plan: [siblings](siblings.md)
+  (shipped el 2026-12-24; se mantienen las secciones separadas por decisión del usuario).
+  Pendiente la revisión manual de la UI en navegador.
 - [ ] **Auth real y gestión de usuarios:** reemplazar el stub de `getSession()` sin cambiar su
   firma; roles `member`/`admin`; ADR y `security-permissions.md`. **Requisito antes de cargar
   datos reales o publicar la app** (personas vivas, ver ADR de privacidad).

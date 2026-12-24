@@ -16,6 +16,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 
 - [persons](features/persons.md) — alta, listado, ficha básica, edición y borrado de personas (shipped)
 - [parent-child](features/parent-child.md) — vínculos padre/madre-hijo
+- [siblings](features/siblings.md) — hermanos derivados en la ficha (shipped)
 - [partnerships](features/partnerships.md) — parejas de una persona (shipped)
 - Plantilla: [TEMPLATE.md](features/TEMPLATE.md)
 
@@ -48,6 +49,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [persons](plans/persons.md) — plan de la feature de personas (completado)
 - [parent-child](plans/parent-child.md) — plan de vínculos padre/madre-hijo (completado)
 - [partnerships](plans/partnerships.md) — plan de la feature de parejas (completado)
+- [siblings](plans/siblings.md) — plan de hermanos derivados en la ficha (completado)
 - [Tokens de color y reglas UX/UI](plans/design-system-tokens-color.md) — plan transversal, fuera del roadmap
 
 ## Changelog
