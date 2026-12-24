@@ -56,8 +56,10 @@ Orden por dependencias. Cada feature nace con su `docs/features/<feature>.md` y 
   firma; roles `member`/`admin`; ADR y `security-permissions.md`. **Requisito antes de cargar
   datos reales o publicar la app** (personas vivas, ver ADR de privacidad).
 - [ ] **Visualización del árbol:** ancestros y descendientes alrededor de una persona, con
-  generación calculada por consulta recursiva. Antes: ADR de librería frente a SVG propio y de
-  profundidad de carga.
+  generación calculada por consulta recursiva. Lienzo con React Flow, dos generaciones de
+  ancestros y expansión de descendientes con clic: ADR
+  [tree-visualization](../decisions/2026-12-24-tree-visualization.md). Falta el doc de la feature
+  y el plan.
 
 ## Milestone 4 — Utilidades sobre el modelo existente
 

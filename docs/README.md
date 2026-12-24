@@ -33,6 +33,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [2026-12-08 Validaciones de integridad del árbol](decisions/2026-12-08-tree-integrity-validation.md) — accepted
 - [2026-12-20 Bloqueo único del árbol y orden de nacimiento](decisions/2026-12-20-tree-write-lock-and-birth-order.md) — accepted
 - [2026-12-24 Par canónico, unión activa única y final de las parejas](decisions/2026-12-24-partnership-pair-and-end.md) — accepted
+- [2026-12-24 Visualización del árbol: React Flow y layout propio](decisions/2026-12-24-tree-visualization.md) — accepted
 - [2026-12-08 Claves UUID y fuente de verdad](decisions/2026-12-08-primary-keys-and-source-of-truth.md) — accepted
 - [2026-12-08 Tokens de color en dos capas y modo oscuro](decisions/2026-12-08-color-tokens-two-layer.md) — accepted
 - Plantilla: [TEMPLATE.md](decisions/TEMPLATE.md)
