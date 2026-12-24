@@ -5,7 +5,7 @@ import {
   toPartnershipFormValues,
   toUnionPayload,
 } from "@/lib/partnerships/form-values";
-import { createPartnershipSchema } from "@/lib/partnerships/validators";
+import { createPartnershipSchema, updatePartnershipSchema } from "@/lib/partnerships/validators";
 
 const ENDED_UNION = {
   startDate: "1972-03-04",
@@ -18,6 +18,31 @@ const ENDED_UNION = {
 };
 
 describe("partnership form values", () => {
+  it("preserves an end recorded by another editor when only the start note changes", () => {
+    const initial = EMPTY_PARTNERSHIP_FORM;
+    const patch = updatePartnershipSchema.parse(
+      toUnionPayload({ ...initial, startNote: "Ceremonia" }, initial),
+    );
+    expect(patch).toEqual({ startDateNote: "Ceremonia" });
+    expect({ ...ENDED_UNION, ...patch }).toEqual({ ...ENDED_UNION, startDateNote: "Ceremonia" });
+  });
+
+  it("sends an empty patch for an unchanged union", () => {
+    const initial = toPartnershipFormValues(ENDED_UNION);
+    expect(toUnionPayload({ ...initial }, initial)).toEqual({});
+  });
+
+  it("explicitly clears stored end fields when the end is removed", () => {
+    const initial = toPartnershipFormValues(ENDED_UNION);
+    const patch = toUnionPayload({ ...initial, hasEnded: false }, initial);
+    expect(updatePartnershipSchema.parse(patch)).toEqual({
+      hasEnded: false,
+      endDate: null,
+      endDatePrecision: "unknown",
+      endDateNote: null,
+    });
+  });
+
   it("round-trips a stored union through the form", () => {
     const values = toPartnershipFormValues(ENDED_UNION);
     expect(values.end).toEqual({ precision: "approx", value: "1990" });

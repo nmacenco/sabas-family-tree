@@ -19,7 +19,8 @@ Incluye:
 
 No-goals (van en otras features del [roadmap](../plans/roadmap.md)):
 
-- Padres, hijos, hermanos y parejas: features de vínculos, parejas y ficha con familia.
+- Padres, hijos, hermanos y parejas: features [parent-child](parent-child.md),
+  [siblings](siblings.md) y [partnerships](partnerships.md).
 - Alta de la unión con un cónyuge externo (`in_tree = false`): feature de
   [parejas](partnerships.md). Aquí se pueden marcar como externos en el formulario, `/persons/new?inTree=false`
   abre el alta con «externo al árbol» ya elegido y se listan con `?inTree=false`.

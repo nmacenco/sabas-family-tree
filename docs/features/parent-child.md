@@ -8,7 +8,7 @@ Permite relacionar personas ya registradas como padre/madre e hijo/a. La ficha m
 e hijos de la persona, con enlace a cada uno, y permite añadir vínculos en ambos sentidos y
 quitarlos.
 
-No-goals: parejas, hermanos derivados, editar el tipo de un vínculo (se quita y se añade de nuevo),
+No-goals: parejas, hermanos derivados (feature [siblings](siblings.md)), editar el tipo de un vínculo (se quita y se añade de nuevo),
 crear una persona dentro del formulario de vínculo, edad mínima entre padre e hijo, árbol visual.
 
 ## Architecture / Flow

@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RelativesSection } from "@/components/parent-child/relatives-section";
+import { SiblingsSection } from "@/components/parent-child/siblings-section";
 import { PartnershipsSection } from "@/components/partnerships/partnerships-section";
 import { DeletePersonButton } from "@/components/persons/delete-person-button";
 import { PersonDetails } from "@/components/persons/person-details";
@@ -9,8 +10,8 @@ import { PersonName } from "@/components/persons/person-name";
 import { SessionRequired } from "@/components/persons/session-required";
 import { LinkButton } from "@/components/ui/link-button";
 import { getSession } from "@/lib/auth";
-import { toRelativeItem } from "@/lib/parent-child/dto";
-import { getRelatives } from "@/lib/parent-child/queries";
+import { toRelativeItem, toSiblingItem } from "@/lib/parent-child/dto";
+import { getRelatives, getSiblings } from "@/lib/parent-child/queries";
 import { toPartnerItem } from "@/lib/partnerships/dto";
 import { getPartnerships } from "@/lib/partnerships/queries";
 import { getDisplayName } from "@/lib/persons/display-name";
@@ -26,10 +27,18 @@ export default async function PersonPage({ params }: PersonPageProps) {
   const row = await getPerson(id);
   if (!row) notFound();
   const person = toPersonDto(row);
-  const [{ parents, children }, partners] = await Promise.all([
-    getRelatives(id),
+  const relatives = getRelatives(id);
+  const [{ parents, children }, siblings, partners] = await Promise.all([
+    relatives,
+    relatives.then(({ parents }) =>
+      getSiblings(
+        id,
+        parents.map(({ person }) => person.id),
+      ),
+    ),
     getPartnerships(id),
   ]);
+  const parentItems = parents.map(toRelativeItem);
   const t = await getTranslations("persons.detail");
 
   return (
@@ -47,7 +56,8 @@ export default async function PersonPage({ params }: PersonPageProps) {
         </div>
       </header>
       <PersonDetails person={person} />
-      <RelativesSection personId={id} role="parent" items={parents.map(toRelativeItem)} />
+      <RelativesSection personId={id} role="parent" items={parentItems} />
+      <SiblingsSection items={siblings.map(toSiblingItem)} parents={parentItems} />
       <PartnershipsSection personId={id} items={partners.map(toPartnerItem)} />
       <RelativesSection personId={id} role="child" items={children.map(toRelativeItem)} />
     </main>

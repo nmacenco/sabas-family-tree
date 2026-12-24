@@ -5,6 +5,10 @@ export function newPartnershipPath(personId: string): string {
   return `/persons/${personId}/partnerships/new`;
 }
 
+export function editPartnershipPath(personId: string, partnershipId: string): string {
+  return `/persons/${personId}/partnerships/${partnershipId}/edit`;
+}
+
 /** Candidate page link: keeps the search; page 1 is omitted. */
 export function newPartnershipHref(personId: string, q: string | undefined, page: number): string {
   const params = new URLSearchParams();

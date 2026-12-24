@@ -9,3 +9,4 @@ tsconfig.tsbuildinfo
 *.md
 # Agent tooling (local settings, skill helpers)
 .claude/
+.agents/settings.local.json

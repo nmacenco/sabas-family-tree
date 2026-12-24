@@ -22,3 +22,17 @@ export function toParentChildDto(row: ParentChildRow): ParentChildDto {
 export function toRelativeItem({ linkId, kind, person }: RelativeRow): RelativeItem {
   return { linkId, kind, person: toPersonListItem(person) };
 }
+
+/** "full" when both share the same set of active parents; "half" otherwise. */
+export type SiblingKind = "full" | "half";
+
+/** One active parent link of a sibling candidate. */
+export type SiblingParentRow = { person: PersonListRow; parentId: string };
+
+export type SiblingRow = { person: PersonListRow; kind: SiblingKind; sharedParentIds: string[] };
+
+export type SiblingItem = { person: PersonListItem; kind: SiblingKind; sharedParentIds: string[] };
+
+export function toSiblingItem({ person, kind, sharedParentIds }: SiblingRow): SiblingItem {
+  return { person: toPersonListItem(person), kind, sharedParentIds };
+}
