@@ -247,7 +247,9 @@
       "fixErrors": "Revisa los campos marcados.",
       "submit": "Guardar pareja",
       "submitting": "Guardando…",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "saveChanges": "Guardar cambios",
+      "membersFixed": "Las personas de la unión no se cambian aquí. Si no es la pareja correcta, quita la unión y añade otra."
     },
     "validation": {
       "invalid": "Los datos de la unión no son válidos.",
@@ -260,7 +262,22 @@
     "errors": {
       "duplicate": "Estas dos personas ya tienen una unión registrada.",
       "notFound": "Alguna de las dos personas ya no existe o fue borrada.",
-      "generic": "No se pudo guardar la pareja. Inténtalo de nuevo."
+      "generic": "No se pudo guardar la pareja. Inténtalo de nuevo.",
+      "editNotFound": "Esta unión o alguna de sus personas ya no existe. Vuelve a la ficha."
+    },
+    "partner": "Pareja:",
+    "edit": "Editar",
+    "editLabel": "Editar la unión con {name}",
+    "editTitle": "Editar unión",
+    "remove": {
+      "button": "Quitar",
+      "buttonLabel": "Quitar la unión con {name}",
+      "confirmTitle": "¿Quitar la unión con {name}?",
+      "confirmBody": "Solo se quita la unión. Las dos personas seguirán registradas.",
+      "confirm": "Sí, quitar",
+      "cancel": "Cancelar",
+      "removing": "Quitando…",
+      "error": "No se pudo quitar la unión. Inténtalo de nuevo."
     }
   }
 }

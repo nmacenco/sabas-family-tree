@@ -1,17 +1,26 @@
 // src/lib/partnerships/queries.ts
 // Data access for partnerships. Reads ignore soft-deleted unions and persons.
 // persons/queries.ts imports this module; never import it back.
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { partnerships, persons } from "@/db/schema";
 import { personListColumns } from "@/lib/persons/list-columns";
 import { lockPersons, type LockedPerson } from "@/lib/persons/lock-persons";
 import { lockTreeWrites, type Transaction } from "@/lib/tree-lock";
 import type { PartnerRow, PartnershipRow } from "./dto";
-import { PartnershipDuplicateError, PartnershipRuleError } from "./errors";
-import { findLifeConflict, toCanonicalPair, type UnionFields } from "./rules";
+import {
+  PartnershipDuplicateError,
+  PartnershipNotFoundError,
+  PartnershipRuleError,
+} from "./errors";
+import {
+  checkPartnershipRules,
+  findLifeConflict,
+  toCanonicalPair,
+  type UnionFields,
+} from "./rules";
 import { PARTNERSHIP_VALIDATION } from "./validation-keys";
-import type { CreatePartnershipInput } from "./validators";
+import type { CreatePartnershipInput, UpdatePartnershipInput } from "./validators";
 
 const isActive = isNull(partnerships.deletedAt);
 
@@ -19,8 +28,8 @@ function involves(personId: string) {
   return or(eq(partnerships.personAId, personId), eq(partnerships.personBId, personId));
 }
 
-/** Not paginated: the partners of one person are a handful of rows. Unknown starts go last. */
-export function getPartnerships(personId: string): Promise<PartnerRow[]> {
+/** Active unions of a person, each with the person at its other end. */
+function selectPartners(personId: string, partnershipId?: string): Promise<PartnerRow[]> {
   // The joined person is whichever member is not `personId`.
   const partnerJoin = or(
     and(eq(partnerships.personAId, personId), eq(persons.id, partnerships.personBId)),
@@ -40,8 +49,28 @@ export function getPartnerships(personId: string): Promise<PartnerRow[]> {
     })
     .from(partnerships)
     .innerJoin(persons, partnerJoin)
-    .where(and(isActive, isNull(persons.deletedAt)))
+    .where(
+      and(
+        isActive,
+        isNull(persons.deletedAt),
+        partnershipId ? eq(partnerships.id, partnershipId) : undefined,
+      ),
+    )
     .orderBy(asc(partnerships.startDate), asc(persons.familyName), asc(persons.id));
+}
+
+/** Not paginated: the partners of one person are a handful of rows. Unknown starts go last. */
+export function getPartnerships(personId: string): Promise<PartnerRow[]> {
+  return selectPartners(personId);
+}
+
+/** One active union, only if `personId` is one of its members; null otherwise. */
+export async function getPartnershipOfPerson(
+  partnershipId: string,
+  personId: string,
+): Promise<PartnerRow | null> {
+  const [row] = await selectPartners(personId, partnershipId);
+  return row ?? null;
 }
 
 /** Dates of the active unions of a person, to check a change of its life dates. */
@@ -62,10 +91,9 @@ function assertWithinLives(union: UnionFields, members: readonly LockedPerson[])
   for (const member of members) {
     const conflict = findLifeConflict(union, member);
     if (conflict) {
-      throw new PartnershipRuleError({
-        path: [conflict.field],
-        message: PARTNERSHIP_VALIDATION[conflict.kind],
-      });
+      throw new PartnershipRuleError([
+        { path: [conflict.field], message: PARTNERSHIP_VALIDATION[conflict.kind] },
+      ]);
     }
   }
 }
@@ -101,4 +129,45 @@ export async function createPartnership(
     if (!row) throw new Error("Insert into partnerships returned no row");
     return row;
   });
+}
+
+/** Locks the active union, validates it merged with the patch and applies the patch. */
+export async function updatePartnership(
+  id: string,
+  patch: UpdatePartnershipInput,
+): Promise<PartnershipRow> {
+  return db.transaction(async (tx) => {
+    // Tree lock before any row lock, in the same order as every other tree write.
+    await lockTreeWrites(tx);
+    const [current] = await tx
+      .select()
+      .from(partnerships)
+      .where(and(eq(partnerships.id, id), isActive))
+      .for("update");
+    if (!current) throw new PartnershipNotFoundError(id);
+    if (Object.keys(patch).length === 0) return current;
+
+    const merged = { ...current, ...patch };
+    const issues = checkPartnershipRules(merged);
+    if (issues.length > 0) throw new PartnershipRuleError(issues);
+    assertWithinLives(merged, await lockPersons(tx, [current.personAId, current.personBId]));
+
+    const [updated] = await tx
+      .update(partnerships)
+      .set(patch)
+      .where(eq(partnerships.id, id))
+      .returning();
+    if (!updated) throw new PartnershipNotFoundError(id);
+    return updated;
+  });
+}
+
+/** Needs no tree lock: removing a union cannot break any rule. */
+export async function softDeletePartnership(id: string): Promise<void> {
+  const [row] = await db
+    .update(partnerships)
+    .set({ deletedAt: sql`now()` })
+    .where(and(eq(partnerships.id, id), isActive))
+    .returning({ id: partnerships.id });
+  if (!row) throw new PartnershipNotFoundError(id);
 }

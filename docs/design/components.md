@@ -240,8 +240,10 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Propósito:** parejas de una persona en su ficha.
 - **Componentes internos:** `UnionDates` organiza las fechas y `UnionDate` muestra cada fecha con su nota.
 - **Anatomía:** título, enlace «Añadir pareja» y `<ul>` de filas: enlace a la pareja (nombre y
-  años) y un `<dl>` con el inicio y, solo si la unión terminó, el fin, cada uno con su nota. Así una
-  unión terminada en fecha desconocida («Fin: Desconocida») se distingue de una sin final.
+  años), `UnionDates` (un `<dl>` de `UnionDate`: el inicio y, solo si la unión terminó, el fin, cada
+  uno con su nota) y las acciones «Editar» y `RemovePartnershipButton`, con etiqueta accesible que
+  nombra a la pareja. Así una unión terminada en fecha desconocida («Fin: Desconocida») se distingue
+  de una sin final.
 - **Props:** `personId`, `items: PartnerItem[]`.
 - **Cuándo reutilizar:** ficha de persona.
 - **Estados:** vacío (texto).
@@ -253,17 +255,50 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Anatomía:** `<fieldset>` con el inicio (`PartialDateField` y nota), «¿Terminó la unión?»
   (`SelectField` con pista: «No consta» vale también si enviudó) y, solo con «Sí», el fin y su nota.
 - **Props:** `values: PartnershipFormValues`, `errorText(field)`, `onChange(patch)`.
-- **Cuándo reutilizar:** alta y (fase 2) edición de uniones.
+- **Cuándo reutilizar:** alta y edición de uniones.
 - **Estados:** errores por campo junto al campo.
 
 ### `LinkPartnerForm`
 
 - **Ruta:** `src/components/partnerships/link-partner-form.tsx` (`"use client"`)
 - **Propósito:** añadir una unión con una persona existente.
-- **Anatomía:** resumen de errores arriba, `PersonPicker`, `PartnershipFields`, cancelar y guardar.
+- **Anatomía:** `PartnershipFormAlerts` arriba, `PersonPicker`, `PartnershipFields`, cancelar y
+  guardar. El estado vive en `usePartnershipForm` (`src/hooks/`), compartido con la edición.
   Valida con el esquema de la API antes de enviar; al guardar vuelve a la ficha y refresca.
 - **Props:** `personId`, `candidates: PersonListItem[]`.
 - **Cuándo reutilizar:** solo el alta de parejas. Sin candidatos, el aviso lo pinta la página, que
   además muestra siempre el enlace a «Nueva persona externa al árbol».
 - **Estados:** sin selección, enviando («Guardando…», deshabilitado), errores por campo (fechas y
   reglas de vida), duplicado, persona inexistente o error general.
+
+### `EditPartnershipForm`
+
+- **Ruta:** `src/components/partnerships/edit-partnership-form.tsx` (`"use client"`)
+- **Propósito:** corregir las fechas, las notas y el final de una unión.
+- **Anatomía:** `PartnershipFormAlerts`, `PartnershipFields`, cancelar y «Guardar cambios». La página
+  muestra antes a las dos personas, que no se editan, y un aviso de cómo cambiarlas.
+  El formulario valida la unión completa y envía solo los cambios respecto a los valores iniciales.
+- **Props:** `personId`, `partnershipId`, `initialValues: PartnershipFormValues`.
+- **Cuándo reutilizar:** solo la edición de uniones.
+- **Estados:** enviando, errores por campo (fechas y reglas de vida), unión o persona inexistente,
+  error general.
+
+### `PartnershipFormAlerts`
+
+- **Ruta:** `src/components/partnerships/partnership-form-alerts.tsx`
+- **Propósito:** cabecera de errores de los formularios de unión.
+- **Anatomía:** `Alert` de peligro con el error general o, si solo hay errores de campo, «Revisa los
+  campos marcados».
+- **Props:** `formError`, `hasFieldErrors`.
+- **Cuándo reutilizar:** formularios de unión.
+- **Estados:** —
+
+### `RemovePartnershipButton`
+
+- **Ruta:** `src/components/partnerships/remove-partnership-button.tsx` (`"use client"`)
+- **Propósito:** quitar una unión con confirmación.
+- **Anatomía:** `ConfirmDialog` con botón `secondary`; la etiqueta accesible y el título nombran a la
+  pareja y el texto aclara que solo se quita la unión. Al terminar refresca la ficha.
+- **Props:** `partnershipId`, `partnerName` (texto ya resuelto, también si se desconoce).
+- **Cuándo reutilizar:** filas de `PartnershipsSection`.
+- **Estados:** quitando (deshabilitado), error genérico.

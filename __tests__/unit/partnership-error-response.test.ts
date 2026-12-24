@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { PartnershipDuplicateError, PartnershipRuleError } from "@/lib/partnerships/errors";
+import {
+  PartnershipDuplicateError,
+  PartnershipNotFoundError,
+  PartnershipRuleError,
+} from "@/lib/partnerships/errors";
 import { partnershipErrorResponse } from "@/lib/partnerships/to-api-response";
 import { PersonNotFoundError } from "@/lib/persons/errors";
 
@@ -10,11 +14,23 @@ describe("partnershipErrorResponse", () => {
     expect((await res.json()).error.code).toBe("DUPLICATE");
   });
 
-  it("maps PartnershipRuleError to VALIDATION_ERROR/400 with its issue", async () => {
-    const issue = { path: ["startDate"], message: "partnerships.validation.beforeBirth" };
-    const res = partnershipErrorResponse(new PartnershipRuleError(issue));
+  it("maps PartnershipRuleError to VALIDATION_ERROR/400 with its issues", async () => {
+    const issues = [
+      { path: ["startDate"], message: "persons.validation.invalidYear" },
+      { path: ["endDate"], message: "partnerships.validation.endNotAllowed" },
+    ];
+    const res = partnershipErrorResponse(new PartnershipRuleError(issues));
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatchObject({ code: "VALIDATION_ERROR", issues: [issue] });
+    expect((await res.json()).error).toMatchObject({ code: "VALIDATION_ERROR", issues });
+  });
+
+  it("maps a missing union to NOT_FOUND/404", async () => {
+    const res = partnershipErrorResponse(new PartnershipNotFoundError("union-1"));
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toMatchObject({
+      code: "NOT_FOUND",
+      message: "Partnership not found",
+    });
   });
 
   it("maps a missing person to NOT_FOUND/404", async () => {

@@ -8,7 +8,7 @@ import {
 } from "@/lib/partial-date";
 import type { UnionFields } from "./rules";
 import { toPartnershipValidationKey, type PartnershipValidationKey } from "./validation-keys";
-import type { CreatePartnershipPayload } from "./validators";
+import type { PartnershipUnionPayload } from "./validators";
 
 export type PartnershipFormValues = {
   start: PartialDateFormValue;
@@ -19,8 +19,6 @@ export type PartnershipFormValues = {
 };
 
 export type PartnershipFieldErrors = FieldErrorMap<PartnershipValidationKey>;
-
-export type UnionPayload = Omit<CreatePartnershipPayload, "personAId" | "personBId">;
 
 const UNKNOWN_DATE: PartialDateFormValue = { precision: "unknown", value: "" };
 
@@ -43,7 +41,7 @@ export function toPartnershipFormValues(union: Required<UnionFields>): Partnersh
 }
 
 /** Full payload. Without an end, the end fields go empty even if the form kept old values. */
-export function toUnionPayload(values: PartnershipFormValues): UnionPayload {
+function fullUnionPayload(values: PartnershipFormValues) {
   const start = fromPartialDateFormValue(values.start);
   const end = fromPartialDateFormValue(values.hasEnded ? values.end : UNKNOWN_DATE);
   return {
@@ -55,6 +53,23 @@ export function toUnionPayload(values: PartnershipFormValues): UnionPayload {
     endDatePrecision: end.precision,
     endDateNote: values.hasEnded ? values.endNote : "",
   };
+}
+
+function changedFields<T extends PartnershipUnionPayload>(payload: T, original: T): Partial<T> {
+  const patch: Partial<T> = {};
+  for (const key in payload) {
+    if (payload[key] !== original[key]) patch[key] = payload[key];
+  }
+  return patch;
+}
+
+/** Compare stored representations so edits leave unrelated concurrent changes intact. */
+export function toUnionPayload(
+  values: PartnershipFormValues,
+  initial?: PartnershipFormValues,
+): PartnershipUnionPayload {
+  const payload = fullUnionPayload(values);
+  return initial ? changedFields(payload, fullUnionPayload(initial)) : payload;
 }
 
 /** Zod or rule issues → first error per field. Issues without a field go under `form`. */

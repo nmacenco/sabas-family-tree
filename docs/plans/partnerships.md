@@ -1,6 +1,6 @@
 # Plan: parejas (`partnerships`)
 
-> Estado: en curso (fase 1 hecha el 2026-12-24) · Fecha: 2026-12-20
+> Estado: completado (fases 1 y 2, 2026-12-24) · Fecha: 2026-12-20
 
 ## 🎯 Objetivo
 
@@ -205,27 +205,27 @@ reglas activas, también al editar personas.
 
 - [x] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`; corregir si hay fallos.
       Además, `pnpm run test:coverage` (toca el edge de seguridad) y `pnpm run build`.
-- [ ] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase.
+- [x] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase.
 
 ### Fase 2 — Editar, quitar y cierre
 
-- [ ] `updatePartnership(id, patch)` en una transacción: bloqueo del árbol → unión activa `FOR UPDATE` →
+- [x] `updatePartnership(id, patch)` en una transacción: bloqueo del árbol → unión activa `FOR UPDATE` →
       fechas de ambos miembros → reglas sobre el registro mezclado → update. Un parche vacío devuelve el
       registro sin escribir.
-- [ ] `softDeletePartnership(id)`: marca `deleted_at` solo si está activa; si no, `404`. Sin bloqueo del
+- [x] `softDeletePartnership(id)`: marca `deleted_at` solo si está activa; si no, `404`. Sin bloqueo del
       árbol, porque quitar una unión no rompe ninguna regla.
-- [ ] `PATCH` y `DELETE /api/v1/partnerships/:id`.
-- [ ] Página y formulario de edición, que reutilizan `partnership-fields`. Las personas se muestran, pero no se editan.
-- [ ] `remove-partnership-button.tsx` con `ConfirmDialog`: nombra a la pareja y aclara que solo se quita la
+- [x] `PATCH` y `DELETE /api/v1/partnerships/:id`.
+- [x] Página y formulario de edición, que reutilizan `partnership-fields`. Las personas se muestran, pero no se editan.
+- [x] `remove-partnership-button.tsx` con `ConfirmDialog`: nombra a la pareja y aclara que solo se quita la
       unión. Enlaces de editar y quitar en cada fila, con etiqueta accesible propia.
-- [ ] i18n de edición y `partnerships.remove.*`.
-- [ ] Tests:
+- [x] i18n de edición y `partnerships.remove.*`.
+- [x] Tests:
   - `partnership-id-route.test.ts`: `401`, `400` (body, ids prohibidos, regla solo al mezclar), `404`
     inexistente o ya quitada, `200` que actualiza solo lo enviado, `204`, filtro `deleted_at IS NULL`, `500`.
   - Ampliar validadores (PATCH sin defaults), mapper y cliente de API.
-- [ ] Docs: `partnerships.md` a `shipped` con criterios marcados, `components.md`, changelog y este plan
+- [x] Docs: `partnerships.md` a `shipped` con criterios marcados, `components.md`, changelog y este plan
       como completado. `roadmap.md` solo si el usuario lo pide.
-- [ ] Ship check: `pnpm run format:check`, `pnpm run test:coverage`, `pnpm run build`.
+- [x] Ship check: `pnpm run format:check`, `pnpm run test:coverage`, `pnpm run build`.
 
 #### Calidad
 
@@ -235,7 +235,7 @@ reglas activas, también al editar personas.
 - **Riesgo:** duplicar lógica entre alta y edición; los campos y la conversión de valores son comunes.
 - **Excepciones de lint previstas:** ninguna.
 
-- [ ] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`; corregir si hay fallos.
+- [x] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`; corregir si hay fallos.
 - [ ] Preguntar si se quiere revisar los cambios antes de continuar o cerrar la feature.
 
 ## Verificación de extremo a extremo
@@ -267,7 +267,18 @@ guardar una unión correcta: hay que corregirla antes.
 - **Aceptación pendiente:** revisión manual en navegador (pasos 1-5 y 7 de la verificación de extremo
   a extremo).
 
+## Desviaciones de la fase 2
+
+- **Estado compartido:** `src/hooks/use-partnership-form.ts` y `PartnershipFormAlerts` evitan duplicar
+  el estado y los avisos entre el alta y la edición (riesgo señalado en la Calidad de la fase).
+- **Lectura para la edición:** `getPartnershipOfPerson`, con el mismo select que `getPartnerships`.
+- **Validación en el cliente:** `partnershipUnionSchema` (la unión entera con sus reglas), porque el
+  esquema de `PATCH` deja las reglas para el registro mezclado.
+- **Errores de regla:** `PartnershipRuleError` lleva una lista de issues, porque al editar puede fallar
+  más de una fecha a la vez.
+- **Sin cambios en `roadmap.md`:** solo si el usuario lo pide.
+
 ## ⏭️ Próximo paso
 
-Revisar la fase 1 (`review-staged`) y, con el visto bueno, ejecutar la fase 2 con `execute-plan` en
-la rama `feature/partnerships`.
+Revisión manual en navegador (verificación de extremo a extremo, pasos 1-7) y PR de
+`feature/partnerships`, que incluye los commits de `feature/parent-child`.

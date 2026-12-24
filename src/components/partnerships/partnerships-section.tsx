@@ -5,13 +5,15 @@ import { PersonLifespan } from "@/components/persons/person-lifespan";
 import { PersonName } from "@/components/persons/person-name";
 import { LinkButton } from "@/components/ui/link-button";
 import type { PartnerItem } from "@/lib/partnerships/dto";
-import { newPartnershipPath } from "@/lib/partnerships/paths";
+import { editPartnershipPath, newPartnershipPath } from "@/lib/partnerships/paths";
+import { RemovePartnershipButton } from "./remove-partnership-button";
 import { UnionDates } from "./union-dates";
 
 type PartnershipsSectionProps = { personId: string; items: readonly PartnerItem[] };
 
 export function PartnershipsSection({ personId, items }: PartnershipsSectionProps) {
   const t = useTranslations("partnerships");
+  const tName = useTranslations("persons.displayName");
   const titleId = "partnerships-title";
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
@@ -40,6 +42,19 @@ export function PartnershipsSection({ personId, items }: PartnershipsSectionProp
                 />
               </Link>
               <UnionDates item={item} />
+              <div className="flex flex-wrap gap-2 px-4 pb-3">
+                <LinkButton
+                  href={editPartnershipPath(personId, item.partnershipId)}
+                  variant="secondary"
+                  aria-label={t("editLabel", { name: item.partner.name ?? tName("unknown") })}
+                >
+                  {t("edit")}
+                </LinkButton>
+                <RemovePartnershipButton
+                  partnershipId={item.partnershipId}
+                  partnerName={item.partner.name ?? tName("unknown")}
+                />
+              </div>
             </li>
           ))}
         </ul>

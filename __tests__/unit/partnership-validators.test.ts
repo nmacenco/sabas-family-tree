@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createPartnershipSchema } from "@/lib/partnerships/validators";
+import {
+  createPartnershipSchema,
+  partnershipUnionSchema,
+  updatePartnershipSchema,
+} from "@/lib/partnerships/validators";
 
 const PAIR = { personAId: "a", personBId: "b" };
 
@@ -62,5 +66,42 @@ describe("createPartnershipSchema", () => {
       path: ["personAId"],
       message: "partnerships.validation.invalid",
     });
+  });
+});
+
+describe("updatePartnershipSchema", () => {
+  it("keeps absent keys absent: no defaults", () => {
+    expect(updatePartnershipSchema.parse({ startDateNote: "Boda" })).toEqual({
+      startDateNote: "Boda",
+    });
+    expect(updatePartnershipSchema.parse({})).toEqual({});
+  });
+
+  it.each([["personAId"], ["personBId"], ["ownerId"], ["deletedAt"]])(
+    "rejects the forbidden field %s",
+    (field) => {
+      expect(updatePartnershipSchema.safeParse({ [field]: "x" }).success).toBe(false);
+    },
+  );
+
+  it("leaves cross-field rules to the merged record", () => {
+    expect(updatePartnershipSchema.safeParse({ endDateNote: "divorcio" }).success).toBe(true);
+  });
+
+  it("still rejects an invalid field type", () => {
+    expect(updatePartnershipSchema.safeParse({ hasEnded: "yes" }).success).toBe(false);
+  });
+});
+
+describe("partnershipUnionSchema", () => {
+  it("applies the union rules to a whole union", () => {
+    const result = partnershipUnionSchema.safeParse({ endDateNote: "divorcio" });
+    expect(result.success ? [] : result.error.issues.map(({ message }) => message)).toEqual([
+      "partnerships.validation.endNotAllowed",
+    ]);
+  });
+
+  it("rejects the ids: members never change", () => {
+    expect(partnershipUnionSchema.safeParse({ personAId: "a" }).success).toBe(false);
   });
 });
