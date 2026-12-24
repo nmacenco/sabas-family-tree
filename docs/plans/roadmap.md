@@ -1,6 +1,6 @@
 # Roadmap
 
-> Estado: draft · Última actualización: 2026-12-09
+> Estado: draft · Última actualización: 2026-12-24
 
 ## Milestone 0 — Bases del proyecto ✅
 
@@ -39,13 +39,18 @@ Orden por dependencias. Cada feature nace con su `docs/features/<feature>.md` y 
 - [x] **Personas:** alta, listado con búsqueda por nombre, ficha básica, edición y borrado
   lógico. Doc: [persons](../features/persons.md) · plan: [persons](persons.md). Pendiente la
   revisión manual de la UI en navegador.
-- [ ] **Vínculos padre/madre-hijo** (`parent_child`): alta y baja con las validaciones del ADR
+- [x] **Vínculos padre/madre-hijo** (`parent_child`): alta y baja con las validaciones del ADR
   [tree-integrity-validation](../decisions/2026-12-08-tree-integrity-validation.md) (sin
   ciclos, máximo dos padres `biological`, sin duplicados), en transacción con bloqueo de fila.
-- [ ] **Parejas** (`partnerships`): uniones con fechas parciales, varias por persona, cónyuges
-  externos (`in_tree = false`). Antes: decidir la normalización de `person_a_id`/`person_b_id`.
+  Doc: [parent-child](../features/parent-child.md) · plan: [parent-child](parent-child.md)
+  (shipped el 2026-12-24). Pendiente la revisión manual de la UI en navegador.
+- [x] **Parejas** (`partnerships`): uniones con fechas parciales, varias por persona, cónyuges
+  externos (`in_tree = false`); alta, edición y baja. Doc:
+  [partnerships](../features/partnerships.md) · plan: [partnerships](partnerships.md)
+  (shipped el 2026-12-24). Pendiente la revisión manual de la UI en navegador.
 - [ ] **Ficha de persona con familia:** padres, hermanos (derivados), parejas e hijos, con
-  navegación entre fichas.
+  navegación entre fichas. Padres, hijos y parejas ya se ven en la ficha (features anteriores);
+  falta derivar los hermanos y unificar la sección de familia.
 - [ ] **Auth real y gestión de usuarios:** reemplazar el stub de `getSession()` sin cambiar su
   firma; roles `member`/`admin`; ADR y `security-permissions.md`. **Requisito antes de cargar
   datos reales o publicar la app** (personas vivas, ver ADR de privacidad).
