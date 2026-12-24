@@ -41,8 +41,21 @@ Toda vista con datos remotos cubre tres estados además del contenido:
 - Diseño de móvil primero. Los contenidos se apilan en una columna por defecto y amplían con
   breakpoints de Tailwind.
 - Ninguna acción depende de hover. Los elementos táctiles tienen un área de toque razonable.
-- Las tablas largas o el árbol tienen un contenedor con desplazamiento horizontal, sin romper el
-  layout de la página.
+- Las tablas largas tienen un contenedor con desplazamiento horizontal, sin romper el layout de la
+  página. El árbol es un lienzo (React Flow): moverse arrastrando, zoom con la rueda o con el
+  pellizco, y botones de zoom y de ajustar a pantalla.
+
+## Lienzo del árbol
+
+- La vista inicial centra la persona enfocada, salvo que la URL traiga un viewport.
+- Clic o Enter en el botón principal de una tarjeta expande o pliega una generación de
+  descendientes. Después el lienzo centra la tarjeta.
+- «Centrar aquí» cambia el foco y recarga sus dos generaciones de ancestros.
+- **Panel de detalle:** se abre con hover, con foco del teclado o con «Info». Este último existe
+  porque en el móvil no hay hover. Escape lo cierra.
+- **URL:** moverse y expandir actualizan la URL sin añadir entradas al historial, así que el enlace
+  copiado reproduce la vista.
+- Las tarjetas no se arrastran: la posición la decide el layout.
 
 ## Accesibilidad
 
@@ -59,7 +72,7 @@ Toda vista con datos remotos cubre tres estados además del contenido:
 
 - Las animaciones son breves y tienen un propósito (indicar cambio de estado).
 - Respetan `prefers-reduced-motion`: sin animaciones o con transiciones mínimas cuando el usuario
-  lo pide.
+  lo pide. El centrado animado del árbol pasa a ser instantáneo.
 
 ## Dark mode
 

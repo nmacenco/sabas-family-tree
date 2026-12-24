@@ -122,7 +122,8 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Ruta:** `src/components/persons/person-list.tsx`
 - **Propósito:** lista de personas enlazadas a su ficha.
 - **Anatomía:** `<ul>` con filas enlazadas: nombre, marca «Externo al árbol» y años.
-- **Props:** `items: PersonListItem[]` (id, nombre, años formateados, `inTree`).
+- **Props:** `items: PersonListItem[]` (id, nombre, años formateados, `inTree`) y `hrefFor`
+  opcional (destino de cada fila; la ficha por defecto, el árbol en el buscador de `/tree`).
 - **Cuándo reutilizar:** listados de personas. El estado vacío lo pinta la página.
 - **Estados:** —
 
@@ -313,3 +314,71 @@ Copia esta plantilla para cada componente nuevo del inventario:
 - **Props:** `partnershipId`, `partnerName` (texto ya resuelto, también si se desconoce).
 - **Cuándo reutilizar:** filas de `PartnershipsSection`.
 - **Estados:** quitando (deshabilitado), error genérico.
+
+### Composiciones del árbol (`src/components/tree/`)
+
+### `TreeCanvas`
+
+- **Ruta:** `src/components/tree/tree-canvas.tsx` (`"use client"`)
+- **Propósito:** el lienzo del árbol con React Flow: moverse, zoom, controles, minimapa y fondo.
+- **Anatomía:**
+  - `ReactFlow` con `nodeOrigin` centrado y nodos sin arrastre ni selección
+  - `Controls` (sin el botón de interactividad), `MiniMap` y `Background`
+  - un `Alert` en un `Panel` si falla una carga
+- **Comportamiento:**
+  - las posiciones salen de `layoutTree`, y el componente solo las adapta (`flow-elements.ts`)
+  - al expandir centra el nodo, sin animación si hay `prefers-reduced-motion`
+  - el tema sale de `src/styles/tree-canvas.css`, con tokens semánticos
+- **Props:** `graph`, `focusId`, `expandedIds`, `loadedIds`, `initialViewport`. La página lo monta
+  con `key={focusId}`, así que cambiar el foco reinicia el estado.
+- **Cuándo reutilizar:** solo `/tree`.
+- **Estados:** cargando descendientes (en la tarjeta) y error de carga.
+
+### `PersonNode`
+
+- **Ruta:** `src/components/tree/person-node.tsx` (`"use client"`)
+- **Propósito:** una persona en el lienzo.
+- **Anatomía:**
+  - botón principal con nombre, años y «Ver N hijos» / «Ocultar descendientes»
+    (`aria-expanded`)
+  - pie con «Ficha», «Centrar aquí» (salvo en el foco) e «Info», con etiquetas accesibles que
+    nombran a la persona
+  - `NodeToolbar` con `PersonNodeDetails`
+  - handles invisibles: arriba, abajo y a los lados
+  - el foco lleva borde `primary`
+- **Props:** `data: PersonNodeData` (`person`, `isFocus`, `isExpanded`, `isLoading`, `onToggle`).
+- **Cuándo reutilizar:** nodos `person` de `TreeCanvas`.
+- **Estados:**
+  - sin hijos: el botón se deshabilita y la tarjeta conserva sus enlaces
+  - cargando: `aria-busy`
+  - expandida
+  - panel abierto: hover, foco, «Info» fijado; Escape lo cierra
+
+### `PersonNodeDetails`
+
+- **Ruta:** `src/components/tree/person-node-details.tsx`
+- **Propósito:** panel de datos de una tarjeta.
+- **Anatomía:** `<dl>` con nacimiento y fallecimiento (`PartialDateText` y nota), los dos lugares y
+  la marca de externo. **Nunca** muestra `notes`.
+- **Props:** `person: TreePersonItem`.
+- **Cuándo reutilizar:** `PersonNode`.
+- **Estados:** —
+
+### `UnionNode`
+
+- **Ruta:** `src/components/tree/union-node.tsx`
+- **Propósito:** el punto entre dos parejas, del que cuelgan sus hijos. Es decorativo
+  (`aria-hidden`).
+- **Props:** —
+- **Cuándo reutilizar:** nodos `union` de `TreeCanvas`.
+- **Estados:** —
+
+### `TreePersonPicker`
+
+- **Ruta:** `src/components/tree/tree-person-picker.tsx`
+- **Propósito:** `/tree` sin foco: buscar a una persona y abrir el árbol en ella.
+- **Anatomía:** título, aviso si el foco pedido no existe, `PersonSearch`, `PersonList` con
+  `hrefFor` hacia `/tree?focus=<id>` y `Pagination`.
+- **Props:** `items`, `q`, `page`, `totalPages`, `previousHref`, `nextHref`, `isFocusMissing`.
+- **Cuándo reutilizar:** solo `/tree`.
+- **Estados:** vacío, sin coincidencias y foco inexistente.

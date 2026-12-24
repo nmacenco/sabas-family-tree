@@ -17,6 +17,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [persons](features/persons.md) — alta, listado, ficha básica, edición y borrado de personas (shipped)
 - [parent-child](features/parent-child.md) — vínculos padre/madre-hijo
 - [siblings](features/siblings.md) — hermanos derivados en la ficha (shipped)
+- [tree](features/tree.md) — lienzo del árbol con React Flow (shipped)
 - [partnerships](features/partnerships.md) — parejas de una persona (shipped)
 - Plantilla: [TEMPLATE.md](features/TEMPLATE.md)
 
@@ -33,6 +34,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [2026-12-08 Validaciones de integridad del árbol](decisions/2026-12-08-tree-integrity-validation.md) — accepted
 - [2026-12-20 Bloqueo único del árbol y orden de nacimiento](decisions/2026-12-20-tree-write-lock-and-birth-order.md) — accepted
 - [2026-12-24 Par canónico, unión activa única y final de las parejas](decisions/2026-12-24-partnership-pair-and-end.md) — accepted
+- [2026-12-24 Visualización del árbol: React Flow y layout propio](decisions/2026-12-24-tree-visualization.md) — accepted
 - [2026-12-08 Claves UUID y fuente de verdad](decisions/2026-12-08-primary-keys-and-source-of-truth.md) — accepted
 - [2026-12-08 Tokens de color en dos capas y modo oscuro](decisions/2026-12-08-color-tokens-two-layer.md) — accepted
 - Plantilla: [TEMPLATE.md](decisions/TEMPLATE.md)
@@ -50,6 +52,7 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [parent-child](plans/parent-child.md) — plan de vínculos padre/madre-hijo (completado)
 - [partnerships](plans/partnerships.md) — plan de la feature de parejas (completado)
 - [siblings](plans/siblings.md) — plan de hermanos derivados en la ficha (completado)
+- [tree](plans/tree.md) — plan de la visualización del árbol (completado)
 - [Tokens de color y reglas UX/UI](plans/design-system-tokens-color.md) — plan transversal, fuera del roadmap
 
 ## Changelog
