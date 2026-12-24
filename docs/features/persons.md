@@ -1,6 +1,6 @@
 # Feature: persons
 
-> Estado: shipped · Última actualización: 2026-12-09 · Plan: [persons](../plans/persons.md)
+> Estado: shipped · Última actualización: 2026-12-24 · Plan: [persons](../plans/persons.md)
 
 ## Scope / Purpose
 
@@ -20,8 +20,9 @@ Incluye:
 No-goals (van en otras features del [roadmap](../plans/roadmap.md)):
 
 - Padres, hijos, hermanos y parejas: features de vínculos, parejas y ficha con familia.
-- Alta de cónyuges externos (`in_tree = false`) desde la feature de parejas. Aquí se pueden
-  marcar como externos en el formulario y se listan con `?inTree=false`.
+- Alta de la unión con un cónyuge externo (`in_tree = false`): feature de
+  [parejas](partnerships.md). Aquí se pueden marcar como externos en el formulario, `/persons/new?inTree=false`
+  abre el alta con «externo al árbol» ya elegido y se listan con `?inTree=false`.
 - Restaurar borrados (papelera), cola de revisión y filtros avanzados: Milestone 4.
 - Fotos, historial de cambios, importación: Milestone 5 o fuera de alcance.
 - Control de edición concurrente: en v1 gana la última escritura (ver Riesgos).
@@ -49,7 +50,7 @@ Escritura: form ("use client") → src/lib/persons/api-client.ts → fetch /api/
 | --- | --- |
 | `src/app/persons/page.tsx` | Listado + búsqueda (`?q=`, `?inTree=`, `?page=`). Estado vacío con CTA. |
 | `src/app/persons/loading.tsx`, `error.tsx` | Estados de carga y error de la sección. |
-| `src/app/persons/new/page.tsx` | Alta. |
+| `src/app/persons/new/page.tsx` | Alta. `?inTree=false` deja elegido «externo al árbol». |
 | `src/app/persons/[id]/page.tsx` (+ `not-found.tsx`) | Ficha básica con editar y borrar. 404 si no existe o está borrada. |
 | `src/app/persons/[id]/edit/page.tsx` | Edición. |
 | `src/app/api/v1/persons/route.ts` | `GET` listado, `POST` alta. |
@@ -66,6 +67,9 @@ Escritura: form ("use client") → src/lib/persons/api-client.ts → fetch /api/
 | `src/lib/persons/errors.ts` | Errores de dominio (`PersonNotFoundError`, `PersonValidationError`, `PersonHasRelationshipsError`). |
 | `src/lib/persons/to-api-response.ts` | Edge: errores de dominio → taxonomía (100% coverage). |
 | `src/lib/persons/form-values.ts` | Persona ⇄ estado del formulario ⇄ payload. |
+| `src/lib/persons/lock-persons.ts` | `lockPersons`: bloquea dos personas activas (`FOR UPDATE`, en orden de id) para vínculos y parejas. |
+| `src/lib/persons/candidates.ts` | `findCandidates`: búsqueda paginada de personas para vincular; cada página aporta exclusiones y `href`. |
+| `src/lib/field-errors.ts` | Primer error de cada campo, compartido por los formularios. |
 | `src/lib/persons/api-client.ts` | Llamadas `fetch` del navegador, respuesta validada con Zod. |
 | `src/lib/persons/enums.ts` | Reexporta los enums para la UI (que no puede importar `@/db/*`). |
 | `src/lib/request-body.ts` | `readJsonBody`: JSON mal formado → `400`, no `500`. |
@@ -81,7 +85,7 @@ Reglas de negocio:
   200, lugares 200, notas de fecha 500, notas 5000.
 - **Fechas parciales** ([ADR](../decisions/2026-12-08-partial-dates.md)): el formulario pide la
   precisión primero. `exact` pide una fecha completa (fecha de calendario real); `year` y
-  `approx` piden solo el año, que se guarda como `AAAA-01-01`; `unknown` no admite fecha. La
+  `approx` piden solo el año (1 a 9999), que se guarda como `AAAA-01-01`; `unknown` no admite fecha. La
   nota es libre. En el listado se muestra el año, con `~` delante si es `approx`; en la ficha,
   la fecha completa si es `exact`.
 - **Coherencia de fechas:** si hay nacimiento y fallecimiento, el año de fallecimiento no puede
@@ -103,6 +107,13 @@ Reglas de negocio:
 - **PATCH:** el esquema se deriva con `partialWithoutDefaults`. Las reglas que cruzan campos se
   validan en `updatePerson` sobre el registro actual (bloqueado con `SELECT … FOR UPDATE`)
   mezclado con el parche. El formulario siempre envía todos los campos.
+- **Orden de nacimiento:** si el parche trae la fecha de nacimiento, no puede dejar a un padre
+  biológico nacido el mismo año o después que su hijo → `400 birthOrderConflict`
+  ([parent-child](parent-child.md)).
+- **Uniones:** si el parche trae el nacimiento o el fallecimiento, ninguna unión activa de la persona
+  puede empezar o terminar antes de nacer (`400 partnershipBeforeBirth`, en `birthDate`) ni después
+  de fallecer (`400 partnershipAfterDeath`, en `deathDate`) ([partnerships](partnerships.md)). Con
+  cualquiera de las dos fechas, la transacción toma primero el bloqueo del árbol y después la fila.
 - **Borrado:** en una transacción, bloquea la fila y comprueba `parent_child` (como padre o
   hijo) y `partnerships` (como A o B) activos; si hay alguno, `409 HAS_RELATIONSHIPS`.
 
@@ -115,7 +126,7 @@ Todas requieren sesión (`withAuth`). Envelope y errores según `AGENTS.md > API
 | `GET` | `/api/v1/persons` | `?q=&page=&limit=&inTree=true\|false` | `200 { items, page, limit, total }` · `400` · `401` |
 | `POST` | `/api/v1/persons` | `createPersonSchema` | `201` persona · `400` · `401` · `500 DB_ERROR` |
 | `GET` | `/api/v1/persons/:id` | — | `200` persona · `401` · `404` |
-| `PATCH` | `/api/v1/persons/:id` | `updatePersonSchema` | `200` persona · `400` · `401` · `404` |
+| `PATCH` | `/api/v1/persons/:id` | `updatePersonSchema` | `200` persona · `400` (también `partnershipBeforeBirth`/`partnershipAfterDeath`) · `401` · `404` |
 | `DELETE` | `/api/v1/persons/:id` | — | `204` · `401` · `404` · `409 HAS_RELATIONSHIPS` |
 
 - La persona devuelta es `PersonDto` (todas las columnas salvo `ownerId` y `deletedAt`). Los
@@ -148,7 +159,9 @@ Claves en `messages/es.json`:
 - `persons.form.*`: títulos, secciones, etiquetas de precisión/año, aviso de fallecimiento,
   errores de guardado, botones.
 - `persons.validation.*`: `invalid`, `tooLong`, `knownNameRequired`, `dateRequired`,
-  `dateNotAllowed`, `invalidDate`, `invalidYear`, `deathBeforeBirth`.
+  `dateNotAllowed`, `invalidDate`, `invalidYear`, `deathBeforeBirth`,
+  `birthOrderConflict`, `partnershipBeforeBirth`, `partnershipAfterDeath`. Las parejas reutilizan
+  las claves de fecha y de texto.
 - `persons.delete.*`: botón, diálogo de confirmación, `hasRelationships`, error.
 - `common.loading`, `common.pagination.*`, `common.errors.*`, `home.personsLink`.
 
@@ -164,7 +177,9 @@ En `__tests__/unit/` (helpers en `__tests__/helpers/`: Proxy de Drizzle `db-mock
 - `person-error-response.test.ts`: mapeo 404/400/409/500 (100% coverage del mapper).
 - `persons-route.test.ts` y `persons-id-route.test.ts`: `401`, `400`, `404` (inexistente o
   borrada), `409 HAS_RELATIONSHIPS` (por `parent_child` y por `partnerships`), `201`/`200`/`204`,
-  `owner_id` de la sesión, filtro `deleted_at IS NULL`, bloqueo `FOR UPDATE`.
+  `owner_id` de la sesión, filtro `deleted_at IS NULL`, bloqueo `FOR UPDATE`; nacimiento y
+  fallecimiento que contradicen una unión.
+- `person-candidates.test.ts`: paginación de candidatos, exclusiones y página fuera de rango.
 
 No se testean (deliberado, `AGENTS.md > Testing Minimums`): componentes React, páginas que solo
 leen y renderizan, y `api-client.ts` (envoltorio de `fetch`).
@@ -189,5 +204,5 @@ Criterios de aceptación:
 - **Concurrencia del borrado y del PATCH:** el `FOR UPDATE` no lo ejercita el mock de Drizzle;
   requiere test de integración contra Postgres (ver `data-model.md > Pendientes`).
 - **Borrado frente a alta de vínculos:** el bloqueo de la fila de la persona solo evita la
-  carrera si la feature de vínculos y parejas también bloquea (`FOR UPDATE`) las filas de las
-  personas que enlaza. Requisito para esas features.
+  carrera si quien enlaza personas también bloquea (`FOR UPDATE`) sus filas. Vínculos y parejas lo
+  hacen con `lockPersons`.

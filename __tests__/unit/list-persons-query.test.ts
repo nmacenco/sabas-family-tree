@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildListHref,
+  keptFilterParams,
   escapeLikePattern,
   parseListPersonsQuery,
   toUrlSearchParams,
@@ -56,5 +57,12 @@ describe("buildListHref", () => {
     expect(buildListHref({ q: "Ana", inTree: false }, 3)).toBe(
       "/persons?q=Ana&inTree=false&page=3",
     );
+  });
+});
+
+describe("keptFilterParams", () => {
+  it("keeps only non-default filters", () => {
+    expect(keptFilterParams({ q: "ana", inTree: true })).toEqual({});
+    expect(keptFilterParams({ q: undefined, inTree: false })).toEqual({ inTree: "false" });
   });
 });

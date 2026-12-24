@@ -74,7 +74,8 @@ describe("PATCH /api/v1/persons/:id", () => {
   });
 
   it("returns 400 when the patch breaks a rule once merged with the record", async () => {
-    dbMock.queue([buildPersonRow({ birthDate: "1950-01-01", birthDatePrecision: "year" })]);
+    // Tree lock first: the patch sends a life date.
+    dbMock.queue([], [buildPersonRow({ birthDate: "1950-01-01", birthDatePrecision: "year" })]);
     const patch = { deathDate: "1940-01-01", deathDatePrecision: "year" };
     const res = await PATCH(jsonRequest(PATH, "PATCH", patch), ctx);
     expect(res.status).toBe(400);
@@ -99,6 +100,101 @@ describe("PATCH /api/v1/persons/:id", () => {
     const res = await PATCH(jsonRequest(PATH, "PATCH", {}), ctx);
     expect(res.status).toBe(200);
     expect(dbMock.methods()).not.toContain("update");
+  });
+});
+
+describe("PATCH /api/v1/persons/:id birth order of biological relatives", () => {
+  const patch = { birthDate: "1980-01-01", birthDatePrecision: "year" };
+  const request = () => jsonRequest(PATH, "PATCH", patch);
+  const conflict = [{ path: ["birthDate"], message: "persons.validation.birthOrderConflict" }];
+
+  function relativeBornIn(year: number) {
+    const person = { birthDate: `${year}-01-01`, birthDatePrecision: "year" };
+    return { linkId: "link-1", kind: "biological", person };
+  }
+
+  it("returns 400 when a biological parent would be younger", async () => {
+    dbMock.queue([], [buildPersonRow()], [relativeBornIn(1985)], []);
+    const res = await PATCH(request(), ctx);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.issues).toEqual(conflict);
+    expect(dbMock.methods()).not.toContain("update");
+  });
+
+  it("returns 400 when a biological child would be older", async () => {
+    dbMock.queue([], [buildPersonRow()], [], [relativeBornIn(1975)]);
+    const res = await PATCH(request(), ctx);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.issues).toEqual(conflict);
+  });
+
+  it("takes the tree lock before the row lock and updates a coherent date", async () => {
+    dbMock.queue(
+      [],
+      [buildPersonRow()],
+      [relativeBornIn(1950)],
+      [relativeBornIn(2005)],
+      [],
+      [buildPersonRow({ birthDate: "1980-01-01", birthDatePrecision: "year" })],
+    );
+    const res = await PATCH(request(), ctx);
+    expect(res.status).toBe(200);
+    const methods = dbMock.methods();
+    expect(methods.indexOf("execute")).toBeGreaterThan(-1);
+    expect(methods.indexOf("execute")).toBeLessThan(methods.indexOf("for"));
+  });
+
+  it("does not take the tree lock when the birth date is not sent", async () => {
+    dbMock.queue([buildPersonRow()], [buildPersonRow({ notes: "x" })]);
+    await PATCH(jsonRequest(PATH, "PATCH", { notes: "x" }), ctx);
+    expect(dbMock.methods()).not.toContain("execute");
+  });
+});
+
+describe("PATCH /api/v1/persons/:id life dates against partnerships", () => {
+  const union = {
+    startDate: "1975-01-01",
+    startDatePrecision: "year",
+    endDate: "1990-05-10",
+    endDatePrecision: "exact",
+  };
+  const birthPatch = { birthDate: "1980-01-01", birthDatePrecision: "year" };
+  const deathPatch = { deathDate: "1985-01-01", deathDatePrecision: "approx" };
+
+  it("returns 400 when the new birth is after the start of a union", async () => {
+    dbMock.queue([], [buildPersonRow()], [], [], [union]);
+    const res = await PATCH(jsonRequest(PATH, "PATCH", birthPatch), ctx);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.issues).toEqual([
+      { path: ["birthDate"], message: "persons.validation.partnershipBeforeBirth" },
+    ]);
+    expect(dbMock.methods()).not.toContain("update");
+  });
+
+  it("returns 400 when the new death is before the end of a union", async () => {
+    dbMock.queue([], [buildPersonRow()], [union]);
+    const res = await PATCH(jsonRequest(PATH, "PATCH", deathPatch), ctx);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.issues).toEqual([
+      { path: ["deathDate"], message: "persons.validation.partnershipAfterDeath" },
+    ]);
+    expect(dbMock.methods()).not.toContain("update");
+  });
+
+  it("takes the tree lock and reads only the active unions of the person", async () => {
+    const updated = buildPersonRow({ deathDate: "1995-01-01", deathDatePrecision: "year" });
+    dbMock.queue([], [buildPersonRow()], [union], [updated]);
+    const patch = { deathDate: "1995-01-01", deathDatePrecision: "year" };
+    const res = await PATCH(jsonRequest(PATH, "PATCH", patch), ctx);
+    expect(res.status).toBe(200);
+    const methods = dbMock.methods();
+    expect(methods.indexOf("execute")).toBeLessThan(methods.indexOf("for"));
+    const periodsWhere = renderSql(
+      dbMock.calls.filter((call) => call.method === "where")[1]?.args[0],
+    );
+    expect(periodsWhere).toContain('"partnerships"."deleted_at" is null');
+    expect(periodsWhere).toContain('"partnerships"."person_a_id"');
+    expect(periodsWhere).toContain('"partnerships"."person_b_id"');
   });
 });
 

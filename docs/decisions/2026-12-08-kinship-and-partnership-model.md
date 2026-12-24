@@ -44,3 +44,5 @@ consultar el árbol en ambos sentidos (ancestros y descendientes) sin reconstrui
 - Las validaciones de integridad (ciclos, máximo de padres) se definen en
   [tree-integrity-validation](2026-12-08-tree-integrity-validation.md).
 - Todas las FK declaran `ON DELETE` explícito, según `docs/architecture/data-model.md`.
+- El orden de los miembros, la unión activa única, el final (`has_ended`) y la coherencia de fechas
+  de las parejas se deciden en [partnership-pair-and-end](2026-12-24-partnership-pair-and-end.md).

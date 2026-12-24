@@ -15,6 +15,8 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 ## Features
 
 - [persons](features/persons.md) — alta, listado, ficha básica, edición y borrado de personas (shipped)
+- [parent-child](features/parent-child.md) — vínculos padre/madre-hijo
+- [partnerships](features/partnerships.md) — parejas de una persona (in progress)
 - Plantilla: [TEMPLATE.md](features/TEMPLATE.md)
 
 ## Decisions (ADRs)
@@ -28,6 +30,8 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [2026-12-08 Acceso y privacidad de personas vivas](decisions/2026-12-08-access-and-living-persons-privacy.md) — accepted
 - [2026-12-08 Ciclo de vida de los registros](decisions/2026-12-08-record-lifecycle.md) — accepted
 - [2026-12-08 Validaciones de integridad del árbol](decisions/2026-12-08-tree-integrity-validation.md) — accepted
+- [2026-12-20 Bloqueo único del árbol y orden de nacimiento](decisions/2026-12-20-tree-write-lock-and-birth-order.md) — accepted
+- [2026-12-24 Par canónico, unión activa única y final de las parejas](decisions/2026-12-24-partnership-pair-and-end.md) — accepted
 - [2026-12-08 Claves UUID y fuente de verdad](decisions/2026-12-08-primary-keys-and-source-of-truth.md) — accepted
 - [2026-12-08 Tokens de color en dos capas y modo oscuro](decisions/2026-12-08-color-tokens-two-layer.md) — accepted
 - Plantilla: [TEMPLATE.md](decisions/TEMPLATE.md)
@@ -42,6 +46,8 @@ Mantén este índice actualizado en el mismo cambio que añada o elimine documen
 - [Roadmap](plans/roadmap.md) — milestones del proyecto
 - [Planning conventions](plans/README.md)
 - [persons](plans/persons.md) — plan de la feature de personas (completado)
+- [parent-child](plans/parent-child.md) — plan de vínculos padre/madre-hijo (completado)
+- [partnerships](plans/partnerships.md) — plan de la feature de parejas (en curso)
 - [Tokens de color y reglas UX/UI](plans/design-system-tokens-color.md) — plan transversal, fuera del roadmap
 
 ## Changelog

@@ -12,7 +12,7 @@ export const DATE_NOTE_MAX_LENGTH = 500;
 export const NOTES_MAX_LENGTH = 5000;
 
 /** Trimmed optional text; an empty string is stored as null. */
-function optionalText(maxLength: number) {
+export function optionalText(maxLength: number) {
   return z
     .string({ error: VALIDATION.invalid })
     .trim()
@@ -22,9 +22,15 @@ function optionalText(maxLength: number) {
     .optional();
 }
 
-// Dates are checked against their precision in checkPersonRules, not here.
-const partialDateValue = z.string({ error: VALIDATION.invalid }).trim().nullable().optional();
-const datePrecision = z.enum(DATE_PRECISION, { error: VALIDATION.invalid }).default("unknown");
+// Dates are checked against their precision by the cross-field rules (partialDateIssue).
+export const partialDateValue = z
+  .string({ error: VALIDATION.invalid })
+  .trim()
+  .nullable()
+  .optional();
+export const datePrecision = z
+  .enum(DATE_PRECISION, { error: VALIDATION.invalid })
+  .default("unknown");
 
 /**
  * Writable fields only: `.strict()` rejects id, ownerId, createdAt, updatedAt and deletedAt
