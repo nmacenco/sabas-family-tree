@@ -1,6 +1,6 @@
 # Plan: visualización del árbol (`tree`)
 
-> Estado: draft · Fecha: 2026-12-24
+> Estado: completado (fases 1–4, 2026-12-24) · Fecha: 2026-12-24
 
 ## 🎯 Objetivo
 
@@ -75,33 +75,33 @@ Instala React Flow y deja una página que ya se puede abrir. `/tree?focus=<id>` 
 mover, zoom, controles y minimapa, y una única tarjeta centrada (nombre y años). `/tree` sin foco
 muestra el buscador. La ficha de persona enlaza con «Ver en el árbol».
 
-- [ ] `pnpm add @xyflow/react` (v13.x). Fijar la versión en el lockfile y verificar `pnpm run build`.
-- [ ] `src/lib/tree/query.ts`: `parseTreeQuery(params: URLSearchParams)`, con Zod y por ahora solo
+- [x] `pnpm add @xyflow/react` (v13.x). Fijar la versión en el lockfile y verificar `pnpm run build`.
+- [x] `src/lib/tree/query.ts`: `parseTreeQuery(params: URLSearchParams)`, con Zod y por ahora solo
   `focus` como UUID. Si el valor no es válido, se trata como «sin foco».
-- [ ] `src/lib/tree/queries.ts`: `getTreePerson(id)`, la persona activa con `personListColumns`, o
+- [x] `src/lib/tree/queries.ts`: `getTreePerson(id)`, la persona activa con `personListColumns`, o
   `null`.
-- [ ] `src/lib/tree/dto.ts`: `TreePersonItem` y `toTreePersonItem`. Por ahora coincide con
+- [x] `src/lib/tree/dto.ts`: `TreePersonItem` y `toTreePersonItem`. Por ahora coincide con
   `PersonListItem`.
-- [ ] `src/app/tree/page.tsx` (Server Component):
+- [x] `src/app/tree/page.tsx` (Server Component):
   - exige sesión con `SessionRequired`
   - sin foco o con un foco inexistente, muestra un buscador con `PersonSearch` y una lista con
     enlaces a `/tree?focus=<id>`
   - con foco, renderiza `TreeCanvas`
-- [ ] `src/app/tree/loading.tsx` y `error.tsx`, siguiendo el patrón de `src/app/persons/`.
-- [ ] `src/components/tree/tree-canvas.tsx` (`"use client"`):
+- [x] `src/app/tree/loading.tsx` y `error.tsx`, siguiendo el patrón de `src/app/persons/`.
+- [x] `src/components/tree/tree-canvas.tsx` (`"use client"`):
   - `ReactFlow` con `Controls`, `MiniMap`, `fitView` en el nodo enfocado y la hoja de estilos de
     `@xyflow/react`
   - el contenedor ocupa el alto disponible y su tema sale de los tokens claro y oscuro
-- [ ] `src/components/tree/person-node.tsx`: un nodo personalizado con `PersonName` y
+- [x] `src/components/tree/person-node.tsx`: un nodo personalizado con `PersonName` y
   `PersonLifespan`. Se puede enfocar con el teclado y tiene un enlace a la ficha.
-- [ ] La ficha (`src/app/persons/[id]/page.tsx`) tiene un `LinkButton` «Ver en el árbol» que lleva a
+- [x] La ficha (`src/app/persons/[id]/page.tsx`) tiene un `LinkButton` «Ver en el árbol» que lleva a
   `/tree?focus=<id>`.
-- [ ] i18n: `tree.title`, `tree.pickPerson`, `tree.openInTree`, `tree.controls.*` (etiquetas
+- [x] i18n: `tree.title`, `tree.pickPerson`, `tree.openInTree`, `tree.controls.*` (etiquetas
   accesibles de los controles) y `tree.node.openProfile`.
-- [ ] Tests:
+- [x] Tests:
   - `tree-query.test.ts`: UUID válido, inválido y ausente.
   - `tree-dto.test.ts`: `toTreePersonItem`.
-- [ ] Docs:
+- [x] Docs:
   - `docs/features/tree.md` (nuevo, en draft): scope, flujo, rutas, i18n y tests.
   - `docs/design/components.md`: `TreeCanvas` y `PersonNode`.
   - `docs/design/ux.md`: interacción del lienzo (mover, zoom, teclado y `prefers-reduced-motion`).
@@ -124,22 +124,22 @@ muestra el buscador. La ficha de persona enlaza con «Ver en el árbol».
 
 #### Cierre
 
-- [ ] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
+- [x] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
   Ejecutar también `pnpm run test` y `pnpm run build`.
-- [ ] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase.
+- [x] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase. *(Omitido: el usuario pidió ejecutar el plan completo.)*
 
 ### Fase 2 — Layout propio, parejas y dos generaciones de ancestros
 
 El lienzo muestra el foco con sus parejas, padres y abuelos, unidos por los nodos de unión.
 
-- [ ] `src/lib/tree/graph.ts` (puro):
+- [x] `src/lib/tree/graph.ts` (puro):
   - tipos `TreeGraph`, `TreeParentLink` y `TreeUnion`
   - `mergeGraphs(a, b)`: une sin duplicar, por ids
   - `visibleSubgraph({ graph, focusId, expandedIds })`: por ahora ignora `expandedIds`
-- [ ] `src/lib/tree/layout.ts` (puro): `layoutTree(subgraph, focusId): { nodes: TreeLayoutNode[]; edges: TreeLayoutEdge[] }`.
+- [x] `src/lib/tree/layout.ts` (puro): `layoutTree(subgraph, focusId): { nodes: TreeLayoutNode[]; edges: TreeLayoutEdge[] }`.
   - `TreeLayoutNode` es una unión discriminada `{ type: "person" | "union", id, x, y }`.
   - Si se acerca a 300 líneas, se divide en `layout-ancestors.ts` y `layout-descendants.ts`.
-- [ ] `src/lib/tree/queries.ts`: `getTreeView(focusId): Promise<TreeGraph | null>`.
+- [x] `src/lib/tree/queries.ts`: `getTreeView(focusId): Promise<TreeGraph | null>`.
   - Hace una consulta por generación con `inArray`, hasta dos: padres y después abuelos. No hay
     N+1.
   - También trae las uniones activas entre las personas cargadas y las parejas del foco (con sus
@@ -147,10 +147,10 @@ El lienzo muestra el foco con sus parejas, padres y abuelos, unidos por los nodo
   - Excluye todo lo que tenga `deleted_at`.
   - El ADR menciona una «consulta recursiva». Con profundidad fija 2 alcanza una consulta por nivel,
     que el mock de Drizzle sí puede testear, y el ADR se anota con ese detalle de implementación.
-- [ ] `src/components/tree/union-node.tsx`: un nodo invisible de unión, sin handles visibles.
-- [ ] `TreeCanvas` recibe `graph` y `focusId`, y calcula `layoutTree(visibleSubgraph(...))` con
+- [x] `src/components/tree/union-node.tsx`: un nodo invisible de unión, sin handles visibles.
+- [x] `TreeCanvas` recibe `graph` y `focusId`, y calcula `layoutTree(visibleSubgraph(...))` con
   `useMemo`, sin estado derivado.
-- [ ] Tests:
+- [x] Tests:
   - `tree-layout.test.ts`:
     - foco solo
     - foco con dos padres, centrados encima
@@ -165,7 +165,7 @@ El lienzo muestra el foco con sus parejas, padres y abuelos, unidos por los nodo
     - un foco inexistente devuelve `null`
     - sin padres no pide abuelos
     - se piden dos generaciones como máximo
-- [ ] Docs:
+- [x] Docs:
   - `docs/features/tree.md`: el algoritmo de layout y la consulta.
   - El ADR: una nota sobre la consulta por generación.
   - `components.md`: `UnionNode`.
@@ -187,34 +187,34 @@ El lienzo muestra el foco con sus parejas, padres y abuelos, unidos por los nodo
 
 #### Cierre
 
-- [ ] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
+- [x] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
   Ejecutar también `pnpm run test`.
-- [ ] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase.
+- [x] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase. *(Omitido: el usuario pidió ejecutar el plan completo.)*
 
 ### Fase 3 — Expandir descendientes con clic
 
 Al hacer clic, o al pulsar Enter sobre una tarjeta, se cargan sus hijos y las parejas de las que
 vienen. Se anima, se centra en el nodo y otro clic pliega la rama. «Centrar aquí» cambia el foco.
 
-- [ ] `src/lib/tree/queries.ts`: `getDescendantsStep(personIds: string[]): Promise<TreeGraph>`.
+- [x] `src/lib/tree/queries.ts`: `getDescendantsStep(personIds: string[]): Promise<TreeGraph>`.
   - Trae los hijos activos de esas personas, las uniones de esas personas, sus parejas y los
     vínculos de los hijos con sus dos padres.
   - Usa un número fijo de consultas por llamada.
-- [ ] `src/app/api/v1/tree/descendants/route.ts`:
+- [x] `src/app/api/v1/tree/descendants/route.ts`:
   - `GET ?personId=<uuid>` con `withAuth`
   - respuestas: `200 { ok, data: TreeGraph }` · `400 VALIDATION_ERROR` (id inválido) ·
     `401 UNAUTHORIZED` · `404 NOT_FOUND` (persona inexistente o borrada) · `500`
   - el validador Zod va en `src/lib/tree/validators.ts`
-- [ ] `src/lib/tree/api-client.ts`: `fetchDescendants(personId)`, que valida la respuesta con Zod
+- [x] `src/lib/tree/api-client.ts`: `fetchDescendants(personId)`, que valida la respuesta con Zod
   como los otros clientes.
-- [ ] `src/lib/tree/expansion.ts` (puro): `toggleExpanded(expandedIds, personId)` y
+- [x] `src/lib/tree/expansion.ts` (puro): `toggleExpanded(expandedIds, personId)` y
   `isExpanded(...)`.
-- [ ] `src/hooks/use-tree-expansion.ts` (`"use client"`):
+- [x] `src/hooks/use-tree-expansion.ts` (`"use client"`):
   - estado `{ graph, expandedIds, loadingId }`
   - al expandir, pide los datos que faltan, hace `mergeGraphs` y lo marca como expandido
   - si falla, muestra un `Alert` genérico y no cambia el estado
   - no repite la petición si los hijos ya están cargados
-- [ ] `TreeCanvas` y `PersonNode`:
+- [x] `TreeCanvas` y `PersonNode`:
   - el clic o Enter expande y pliega
   - hay un botón «Centrar aquí» que navega a `/tree?focus=<id>`
   - el foco se centra con `setCenter` animado, y sin animación si hay `prefers-reduced-motion`
@@ -222,9 +222,9 @@ vienen. Se anima, se centra en el nodo y otro clic pliega la rama. «Centrar aqu
   - las tarjetas muestran si tienen hijos sin cargar. `getDescendantsStep` y `getTreeView` devuelven
     `childCount` por persona (una agregación en la misma consulta) para no ofrecer una expansión
     vacía.
-- [ ] i18n: `tree.node.expand`, `tree.node.collapse`, `tree.node.centerHere`, `tree.node.loading` y
+- [x] i18n: `tree.node.expand`, `tree.node.collapse`, `tree.node.centerHere`, `tree.node.loading` y
   `tree.errors.loadFailed`.
-- [ ] Tests:
+- [x] Tests:
   - `tree-descendants-route.test.ts`: 401, 400 por id inválido, 404 por persona inexistente y 200
     con la forma esperada.
   - `tree-queries.test.ts`: `getDescendantsStep`.
@@ -237,7 +237,7 @@ vienen. Se anima, se centra en el nodo y otro clic pliega la rama. «Centrar aqu
     - medio hermano bajo la unión correcta
     - dos ramas expandidas que no se solapan
   - `tree-api-client.test.ts`: 200 válido, cuerpo inválido y error de red.
-- [ ] Docs:
+- [x] Docs:
   - `docs/features/tree.md`: la API y la interacción.
   - `components.md`: los cambios en `PersonNode`.
   - `ux.md`: expandir, plegar y centrar.
@@ -258,44 +258,44 @@ vienen. Se anima, se centra en el nodo y otro clic pliega la rama. «Centrar aqu
 
 #### Cierre
 
-- [ ] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
+- [x] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
   Ejecutar también `pnpm run test`.
-- [ ] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase.
+- [x] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase. *(Omitido: el usuario pidió ejecutar el plan completo.)*
 
 ### Fase 4 — Panel de detalle y estado en la URL
 
 Al pasar el puntero, al tener el foco o al tocar el botón de información, se abre un panel con más
 datos. El enlace con `expanded` y el viewport reproduce la vista.
 
-- [ ] `src/lib/tree/dto.ts`: `TreePersonDetails`, que añade lo siguiente a `TreePersonItem`:
+- [x] `src/lib/tree/dto.ts`: `TreePersonDetails`, que añade lo siguiente a `TreePersonItem`:
   - las fechas con su precisión y su nota
   - `birthPlace` y `deathPlace`
   - `inTree`
 
   No incluye `notes`. Se amplían `personListColumns` locales del árbol (`treePersonColumns`) sin
   tocar los del listado.
-- [ ] `src/components/tree/person-node-details.tsx`:
+- [x] `src/components/tree/person-node-details.tsx`:
   - un panel (popover) anclado a la tarjeta, con `PartialDateText`, las notas de fecha, los lugares,
     el indicador de persona externa y el enlace a la ficha
   - se abre con hover, con el foco o con el botón de información (para el móvil), y se cierra con
     Escape
-- [ ] `src/lib/tree/query.ts`: amplía `parseTreeQuery` con estas reglas:
+- [x] `src/lib/tree/query.ts`: amplía `parseTreeQuery` con estas reglas:
   - `expanded`: UUIDs separados por coma, sin duplicados y con un tope de 50
   - `x` e `y`: números finitos
   - `zoom`: acotado al `minZoom` y `maxZoom` del lienzo
   - un parámetro inválido se ignora, sin error
-- [ ] `src/lib/tree/url.ts` (puro): `buildTreeSearch({ focusId, expandedIds, viewport })`, que
+- [x] `src/lib/tree/url.ts` (puro): `buildTreeSearch({ focusId, expandedIds, viewport })`, que
   redondea las coordenadas para que la URL sea estable.
-- [ ] `src/hooks/use-tree-url-sync.ts`:
+- [x] `src/hooks/use-tree-url-sync.ts`:
   - `history.replaceState` con un debounce de unos 300 ms al moverse o hacer zoom, y al expandir o
     plegar, sin entradas nuevas en el historial
   - el viewport inicial sale de la URL y, si no viene, se hace `fitView` sobre el foco
-- [ ] `src/app/tree/page.tsx`: con `expanded` en la URL, carga en el servidor los pasos de
+- [x] `src/app/tree/page.tsx`: con `expanded` en la URL, carga en el servidor los pasos de
   descendientes de los ids válidos, con `getDescendantsStep` por niveles en una tanda por
   generación. Se ignoran los ids que ya no existen.
-- [ ] i18n: `tree.details.*` (las etiquetas de fechas y lugares, el externo y `openProfile`) y
+- [x] i18n: `tree.details.*` (las etiquetas de fechas y lugares, el externo y `openProfile`) y
   `tree.node.info`.
-- [ ] Tests:
+- [x] Tests:
   - `tree-query.test.ts`:
     - `expanded` válido, con duplicados, por encima del tope y con ids inválidos
     - zoom fuera de rango
@@ -303,7 +303,7 @@ datos. El enlace con `expanded` y el viewport reproduce la vista.
   - `tree-url.test.ts`: `buildTreeSearch`, con redondeo y orden estable.
   - `tree-dto.test.ts`: los detalles sin `notes` ni `ownerId`.
   - `tree-queries.test.ts`: la carga inicial con expandidos.
-- [ ] Docs:
+- [x] Docs:
   - `docs/features/tree.md` queda en shipped, con los criterios de aceptación y la revisión en
     navegador pendiente.
   - `components.md`: `PersonNodeDetails`.
@@ -326,9 +326,9 @@ datos. El enlace con `expanded` y el viewport reproduce la vista.
 
 #### Cierre
 
-- [ ] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
+- [x] Ejecutar `pnpm run format`, `pnpm run lint` y `pnpm run typecheck`, y corregir si hay fallos.
   Ejecutar también `pnpm run test` y `pnpm run build`.
-- [ ] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase.
+- [x] Preguntar si se quiere revisar los cambios antes de continuar o seguir con la siguiente fase. *(Omitido: el usuario pidió ejecutar el plan completo.)*
 
 ## Verificación
 
@@ -344,6 +344,49 @@ datos. El enlace con `expanded` y el viewport reproduce la vista.
     - copiar la URL y abrirla en otra pestaña reproduce la vista
   - **Siempre:** claro/oscuro, móvil (pellizco) y teclado.
 
+## Resultado
+
+Las cuatro fases se ejecutaron en una sola pasada, a pedido del usuario. Desviaciones respecto al
+plan:
+
+- `TreePersonItem` tiene desde el principio su forma final: `details` y `childCount`. Por eso no
+  existe `treePersonColumns` en `dto.ts` sino en `src/lib/tree/columns.ts`, ni hay
+  `getTreePerson`: la página usa `getTreeState`.
+- El layout está dividido en `layout.ts` (orquestación, ancestros, sobrantes y barrido),
+  `layout-family.ts` (bloques de descendientes), `layout-edges.ts` y `layout-placements.ts`
+  (tamaños y contexto). Un barrido final por fila garantiza que no haya solapes. Los hermanos y los
+  tíos se colocan junto al foco y a los padres.
+- La visibilidad suma, por cada persona expandida, sus hijos, los otros padres de esos hijos y sus
+  parejas.
+- Archivos añadidos fuera de la lista del plan:
+  - `src/components/tree/flow-elements.ts`: el adaptador a React Flow.
+  - `tree-person-picker.tsx`.
+  - Los hooks `use-hover-panel.ts` y `use-prefers-reduced-motion.ts`.
+  - `src/styles/tree-canvas.css`.
+  - `__tests__/helpers/tree-fixtures.ts`.
+- Cambios en componentes existentes:
+  - `PersonList` acepta `hrefFor`.
+  - El inicio enlaza a `/tree`.
+- La ruta se llama `GET /api/v1/tree/descendants?personId=`. Su test es
+  `tree-descendants-route.test.ts`.
+
+Verificado:
+
+- `pnpm run format:check`, `lint`, `typecheck` y `test` (40 archivos, 390 tests) en verde.
+- `pnpm run build` en verde, con `/tree` y `/api/v1/tree/descendants`.
+
+**Corrección tras la primera prueba en navegador:**
+
+- La subconsulta de `childCount` fallaba con `column reference "id" is ambiguous`, porque Drizzle
+  omite el nombre de la tabla en los selects de una sola tabla.
+- Ahora califica la columna con `sql.identifier`, y el test `tree-columns.test.ts` (rojo antes del
+  fix) la cubre.
+
+**Sin verificar:**
+
+- la revisión manual en navegador
+- las consultas contra Postgres real (no hay tests de integración)
+
 ## ⏭️ Próximo paso
 
-Ejecutar la Fase 1 con `execute-plan`.
+Revisión manual en navegador de `/tree` con el seed (`pnpm run dev`), según la sección Verificación.

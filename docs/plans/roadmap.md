@@ -55,11 +55,11 @@ Orden por dependencias. Cada feature nace con su `docs/features/<feature>.md` y 
 - [ ] **Auth real y gestión de usuarios:** reemplazar el stub de `getSession()` sin cambiar su
   firma; roles `member`/`admin`; ADR y `security-permissions.md`. **Requisito antes de cargar
   datos reales o publicar la app** (personas vivas, ver ADR de privacidad).
-- [ ] **Visualización del árbol:** ancestros y descendientes alrededor de una persona, con
-  generación calculada por consulta recursiva. Lienzo con React Flow, dos generaciones de
-  ancestros y expansión de descendientes con clic: ADR
-  [tree-visualization](../decisions/2026-12-24-tree-visualization.md). Falta el doc de la feature
-  y el plan.
+- [x] **Visualización del árbol:** ancestros y descendientes alrededor de una persona. Lienzo con
+  React Flow, dos generaciones de ancestros y expansión de descendientes con clic: ADR
+  [tree-visualization](../decisions/2026-12-24-tree-visualization.md) · doc
+  [tree](../features/tree.md) · plan [tree](tree.md) (shipped el 2026-12-24). Pendiente la
+  revisión manual en navegador.
 
 ## Milestone 4 — Utilidades sobre el modelo existente
 

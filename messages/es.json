@@ -17,7 +17,8 @@
   "home": {
     "title": "Árbol genealógico",
     "description": "Registra y consulta las personas de la familia.",
-    "personsLink": "Ver personas"
+    "personsLink": "Ver personas",
+    "treeLink": "Ver el árbol"
   },
   "design": {
     "tokens": {
@@ -289,5 +290,50 @@
       "half": "Medio hermano o medio hermana"
     },
     "via": "por parte de {names}"
+  },
+  "tree": {
+    "title": "Árbol",
+    "openInTree": "Ver en el árbol",
+    "backToProfile": "Volver a la ficha",
+    "changePerson": "Cambiar de persona",
+    "picker": {
+      "title": "Árbol familiar",
+      "description": "Elige la persona desde la que quieres ver el árbol.",
+      "focusMissing": "Esa persona no existe o se borró. Elige otra.",
+      "empty": "Todavía no hay personas registradas.",
+      "noMatches": "No hay personas que coincidan con «{q}»."
+    },
+    "node": {
+      "expand": "{count, plural, one {Ver # hijo} other {Ver # hijos}}",
+      "collapse": "Ocultar descendientes",
+      "loading": "Cargando…",
+      "openProfile": "Ficha",
+      "openProfileLabel": "Abrir la ficha de {name}",
+      "centerHere": "Centrar aquí",
+      "centerHereLabel": "Centrar el árbol en {name}",
+      "info": "Info",
+      "infoLabel": "Más datos de {name}"
+    },
+    "details": {
+      "birth": "Nacimiento",
+      "birthPlace": "Lugar de nacimiento",
+      "death": "Fallecimiento",
+      "deathPlace": "Lugar de fallecimiento",
+      "external": "Externo al árbol",
+      "empty": "—"
+    },
+    "a11y": {
+      "controls": "Controles del lienzo",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "fitView": "Ajustar a la pantalla",
+      "interactive": "Activar o desactivar la interacción",
+      "minimap": "Minimapa del árbol",
+      "node": "Usa los botones de la tarjeta para ver los descendientes, abrir la ficha o ver más datos.",
+      "edge": "Vínculo familiar."
+    },
+    "errors": {
+      "loadFailed": "No se pudieron cargar los descendientes. Inténtalo de nuevo."
+    }
   }
 }

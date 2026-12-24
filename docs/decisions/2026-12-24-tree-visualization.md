@@ -77,6 +77,9 @@ ven con sesión ([access-and-living-persons-privacy](2026-12-08-access-and-livin
    - Se excluyen vínculos, uniones y personas con `deleted_at`.
    - Las personas viajan con un DTO mínimo, sin `owner_id`, `notes` ni campos internos.
    - Las rutas exactas se definen en el doc de la feature.
+   - *Nota de implementación (2026-12-24):* con la profundidad fija en 2, la «consulta
+     recursiva» es una consulta por generación (`inArray`), que se puede testear con el mock de
+     Drizzle. Ver [tree](../features/tree.md).
 
 ## Alternatives considered
 

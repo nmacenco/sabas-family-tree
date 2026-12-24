@@ -17,6 +17,7 @@ import { getPartnerships } from "@/lib/partnerships/queries";
 import { getDisplayName } from "@/lib/persons/display-name";
 import { toPersonDto } from "@/lib/persons/dto";
 import { getPerson } from "@/lib/persons/queries";
+import { treeHref } from "@/lib/tree/url";
 
 type PersonPageProps = { params: Promise<{ id: string }> };
 
@@ -40,6 +41,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
   ]);
   const parentItems = parents.map(toRelativeItem);
   const t = await getTranslations("persons.detail");
+  const tTree = await getTranslations("tree");
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-8">
@@ -51,6 +53,9 @@ export default async function PersonPage({ params }: PersonPageProps) {
           <PersonName {...getDisplayName(person)} />
         </h1>
         <div className="flex flex-wrap gap-3">
+          <LinkButton href={treeHref({ focusId: person.id })} variant="secondary">
+            {tTree("openInTree")}
+          </LinkButton>
           <LinkButton href={`/persons/${person.id}/edit`}>{t("edit")}</LinkButton>
           <DeletePersonButton personId={person.id} />
         </div>

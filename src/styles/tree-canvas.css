@@ -1,0 +1,28 @@
+/* Tema de React Flow a partir de los tokens semánticos: el modo oscuro llega solo, porque
+   los tokens cambian con prefers-color-scheme (ADR 2026-12-08-color-tokens-two-layer). */
+.tree-canvas {
+  --xy-background-color: var(--background);
+  --xy-background-pattern-color: var(--border);
+  --xy-edge-stroke: var(--muted-foreground);
+  --xy-edge-stroke-width: 1.5;
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-muted);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-color-hover: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: none;
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: var(--surface-muted);
+  --xy-minimap-node-background-color: var(--muted-foreground);
+  --xy-minimap-node-stroke-color: transparent;
+  --xy-node-boxshadow-selected: none;
+  --xy-attribution-background-color: transparent;
+}
+
+/* Las tarjetas son componentes propios: el envoltorio de React Flow no añade marco. */
+.tree-canvas .react-flow__node-person,
+.tree-canvas .react-flow__node-union {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
